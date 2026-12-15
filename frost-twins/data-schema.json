@@ -1,0 +1,70 @@
+{
+  "project": "frost-twins",
+  "block": "M1-B1",
+  "owner": "GT-TechnicalDesigner",
+  "updated": "2026-12-12",
+  "schemaVersion": 1,
+  "jsonSchemaDraft": "https://json-schema.org/draft/2020-12/schema",
+  "conventions": {
+    "coordinates": "origin top-left, +x right, +y down, logical px",
+    "actorPosition": "feet-centre",
+    "platformY": "top surface",
+    "collectablePosition": "centre point",
+    "units": "px, px/s, px/s^2, s, deg, mass"
+  },
+  "display": {
+    "location": "data/gameplay.json -> display (no data/display.json in M1)",
+    "orientation": "landscape",
+    "logicalWidth": 1280,
+    "logicalHeight": 720,
+    "scaleMode": "fit_letterbox",
+    "respectSafeArea": true,
+    "imageSmoothing": true
+  },
+  "files": {
+    "data/gameplay.json": "data/schema/gameplay.schema.json",
+    "data/enemies.json": "data/schema/enemies.schema.json",
+    "data/collectables.json": "data/schema/collectables.schema.json",
+    "data/input.json": "data/schema/input.schema.json",
+    "data/levels/level_NN.json": "data/schema/level.schema.json"
+  },
+  "schemaRules": [
+    "every object additionalProperties:false and all fields required",
+    "each schema is self-contained ($defs/param copied; validator fails if copies differ) because dataLoader.js loads each schema alone",
+    "tunables are {value,min,max,step,unit}"
+  ],
+  "validator": {
+    "path": "tools/validate",
+    "runtime": "node >= 18, zero dependencies, no network",
+    "usage": [
+      "tools/validate",
+      "tools/validate <file> [<file>...]",
+      "tools/validate --kind <gameplay|enemies|collectables|input|level> <file>",
+      "tools/validate --data-dir DIR"
+    ],
+    "exitCodes": {
+      "0": "all valid",
+      "1": "validation errors",
+      "2": "usage/unreadable/bad schema"
+    },
+    "runOnEveryWrite": "required before commit/hand-off; debug-window save must run the same schemas via src/core/schemaValidator.js"
+  },
+  "invariants": [
+    "param: min < max, min <= value <= max, step > 0, value on min+n*step grid",
+    "display landscape: logicalWidth > logicalHeight",
+    "snowball: startMass < maxMass, startRadius < maxRadius, slope.slowStartAngle < slope.blockAngle < player.maxWalkableSlope",
+    "surfaces: ice.decel < snow.decel and ice.snowballRollDecel < snow.snowballRollDecel (ice conserves momentum)",
+    "defeat threshold has ONE source: enemies.<id>.defeatMass, and must be <= snowball.maxMass",
+    "enemies.json has snow_imp; collectables.json has ice_berry with effects present and empty (maxItems 0)",
+    "rules locked for M1: snowballOnJump=leave_on_ground, leftBehindSnowballExpires=false, shoveDefeatsEnemies=false, respawnLocation=level_start, respawnKeepsDefeatedEnemies=true",
+    "gameplay.levels lists exactly the files in data/levels; level id == file name",
+    "level: world.height > display.logicalHeight; vertical scrolling => world.width == logicalWidth; all geometry inside world",
+    "level: ids unique; enemy/collectable types exist in enemies.json/collectables.json",
+    "level: every actor stands on a walkable platform (slope <= maxWalkableSlope); imps flat platform, patrol bounds keep body on platform",
+    "level: every Snow Imp platform reachable from player spawn AND able to return (no unreachable imp, no soft-lock); every Ice Berry collectable",
+    "level: walkthrough ids valid, reach targets reachable, every enemy defeated with method released_snowball",
+    "level_01 acceptance: 4-5 imps, 6-8 berries, gentle slope in (slowStartAngle, blockAngle), steep slope in [blockAngle, maxWalkableSlope], snow and ice platforms",
+    "input: every action has a keyboard key, no key bound twice; gameplay actions have joypad bindings and a touch control; touch controls >= 64px, on screen, non-overlapping"
+  ],
+  "reachabilityModel": "Directed graph of walkable platforms. Walk edge: endpoint within 4px of another surface. Jump edge: full-jump apex v^2/2g, reach = runSpeed * airtime(rise), both x0.85 margin, sampled every 8px along surfaces. Ignores ceilings/solid blocking (one-way platforms assumed)."
+}
