@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frost Twins level file",
+  "description": "Level geometry and placements. Coordinates: origin top-left, +x right, +y down, logical px. Actors are feet-centre; platforms are top-surface lines; collectables are centre points.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "scrolling", "world", "playerSpawn", "platforms", "enemies", "collectables", "walkthrough"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scrolling": {
+      "enum": ["vertical", "horizontal", "both"]
+    },
+    "world": {
+      "description": "Solid walls at x=0 and x=width; solid floor; no pits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "playerSpawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "facing"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "facing": {
+          "enum": ["left", "right"]
+        }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "Top-surface line from (x1,y1) to (x2,y2), x2 > x1. Flat when y1 == y2; slope angle = atan(|y2-y1| / (x2-x1)). depth = thickness below the surface.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "surface", "x1", "y1", "x2", "y2", "depth", "oneWay"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "surface": {
+            "enum": ["snow", "ice"]
+          },
+          "x1": {
+            "type": "number",
+            "minimum": 0
+          },
+          "y1": {
+            "type": "number",
+            "minimum": 0
+          },
+          "x2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "y2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "oneWay": {
+            "type": "boolean",
+            "description": "true: jump up through it, land on top. false: solid."
+          }
+        }
+      }
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "x", "y", "facing", "patrol"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0
+          },
+          "facing": {
+            "enum": ["left", "right"]
+          },
+          "patrol": {
+            "description": "Patrol bounds for the enemy's x (feet-centre); must keep the whole body on its platform.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["minX", "maxX"],
+            "properties": {
+              "minX": {
+                "type": "number",
+                "minimum": 0
+              },
+              "maxX": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "collectables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "x", "y"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "walkthrough": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "target", "note"],
+        "properties": {
+          "action": {
+            "enum": ["reach", "collect", "defeat"]
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "method": {
+            "enum": ["released_snowball"],
+            "description": "Only for defeat steps."
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Ordered steps for the automated live-engine playthrough. reach -> platform id, collect -> collectable id, defeat -> enemy id. Every enemy must be defeated."
+    }
+  }
+}

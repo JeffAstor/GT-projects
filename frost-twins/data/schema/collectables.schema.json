@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frost Twins collectables.json",
+  "description": "Collectable definitions keyed by id. M1: ice_berry only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "collectables"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "collectables": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["displayName", "score", "pickupRadius", "effects"],
+          "properties": {
+            "displayName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "score": {
+              "$ref": "#/$defs/param"
+            },
+            "pickupRadius": {
+              "$ref": "#/$defs/param"
+            },
+            "effects": {
+              "type": "array",
+              "maxItems": 0,
+              "description": "Reserved for M2 (character/level effects). Must be present and empty in M1."
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "param": {
+      "description": "Tunable value shown as a debug slider. Invariants (validator): min < max, min <= value <= max, step > 0, value on the min + n*step grid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "min", "max", "step", "unit"],
+      "properties": { "value": {"type":"number"}, "min": {"type":"number"}, "max": {"type":"number"}, "step": {"type":"number","exclusiveMinimum":0}, "unit": {"type":"string","enum":["px","px/s","px/s^2","s","deg","ratio","mass","mass/px","points","lives","Hz"]} }
+    }
+  }
+}

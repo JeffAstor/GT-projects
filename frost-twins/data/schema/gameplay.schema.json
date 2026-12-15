@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frost Twins gameplay.json",
+  "description": "Tunables, rules, display, camera and debug settings. Coordinates: origin top-left, +x right, +y down, logical px; actors positioned by feet-centre; platforms by top-surface y. Units: px, s, deg, mass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "display", "simulation", "physics", "player", "surfaces", "snowball", "shove", "lives", "rules", "camera", "debug", "levels"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "display": {
+      "description": "Logical canvas. Validator requires logicalWidth > logicalHeight.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orientation", "logicalWidth", "logicalHeight", "scaleMode", "respectSafeArea", "imageSmoothing"],
+      "properties": {
+        "orientation": {
+          "const": "landscape"
+        },
+        "logicalWidth": {
+          "type": "integer",
+          "minimum": 640
+        },
+        "logicalHeight": {
+          "type": "integer",
+          "minimum": 360
+        },
+        "scaleMode": {
+          "enum": ["fit_letterbox"],
+          "description": "Uniform fit inside the safe area; bars are backdrop."
+        },
+        "respectSafeArea": {
+          "type": "boolean"
+        },
+        "imageSmoothing": {
+          "type": "boolean"
+        }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixedStepHz"],
+      "properties": {
+        "fixedStepHz": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "physics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gravity"],
+      "properties": {
+        "gravity": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "player": {
+      "description": "Female elf (lighter twin). Ground deceleration on snow is surfaces.snow.decel (single source).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "runSpeed", "groundAccel", "airAccel", "jumpSpeed", "jumpCutMultiplier", "coyoteTime", "jumpBuffer", "maxFallSpeed", "maxWalkableSlope"],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/param"
+        },
+        "height": {
+          "$ref": "#/$defs/param"
+        },
+        "runSpeed": {
+          "$ref": "#/$defs/param"
+        },
+        "groundAccel": {
+          "$ref": "#/$defs/param"
+        },
+        "airAccel": {
+          "$ref": "#/$defs/param"
+        },
+        "jumpSpeed": {
+          "$ref": "#/$defs/param"
+        },
+        "jumpCutMultiplier": {
+          "$ref": "#/$defs/param"
+        },
+        "coyoteTime": {
+          "$ref": "#/$defs/param"
+        },
+        "jumpBuffer": {
+          "$ref": "#/$defs/param"
+        },
+        "maxFallSpeed": {
+          "$ref": "#/$defs/param"
+        },
+        "maxWalkableSlope": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "surfaces": {
+      "description": "Surface types allowed in levels: snow, ice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snow", "ice"],
+      "properties": {
+        "snow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["decel", "snowballRollDecel"],
+          "properties": {
+            "decel": {
+              "$ref": "#/$defs/param"
+            },
+            "snowballRollDecel": {
+              "$ref": "#/$defs/param"
+            }
+          }
+        },
+        "ice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accel", "decel", "snowballRollDecel"],
+          "properties": {
+            "accel": {
+              "$ref": "#/$defs/param"
+            },
+            "decel": {
+              "$ref": "#/$defs/param"
+            },
+            "snowballRollDecel": {
+              "$ref": "#/$defs/param"
+            }
+          }
+        }
+      }
+    },
+    "snowball": {
+      "description": "Defeat threshold is NOT here: it is enemies.<id>.defeatMass.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startMass", "maxMass", "growthPerPx", "startRadius", "maxRadius", "pushSpeed", "massSpeedPenalty", "slope", "release"],
+      "properties": {
+        "startMass": {
+          "$ref": "#/$defs/param"
+        },
+        "maxMass": {
+          "$ref": "#/$defs/param"
+        },
+        "growthPerPx": {
+          "$ref": "#/$defs/param"
+        },
+        "startRadius": {
+          "$ref": "#/$defs/param"
+        },
+        "maxRadius": {
+          "$ref": "#/$defs/param"
+        },
+        "pushSpeed": {
+          "$ref": "#/$defs/param"
+        },
+        "massSpeedPenalty": {
+          "$ref": "#/$defs/param"
+        },
+        "slope": {
+          "description": "Uphill push factor 1.0 below slowStartAngle, falling linearly to minPushFactor just below blockAngle, 0 (blocked) at or above blockAngle.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slowStartAngle", "blockAngle", "minPushFactor"],
+          "properties": {
+            "slowStartAngle": {
+              "$ref": "#/$defs/param"
+            },
+            "blockAngle": {
+              "$ref": "#/$defs/param"
+            },
+            "minPushFactor": {
+              "$ref": "#/$defs/param"
+            }
+          }
+        },
+        "release": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["speed", "launchSpeed", "lifetime", "wallRestitution"],
+          "properties": {
+            "speed": {
+              "$ref": "#/$defs/param"
+            },
+            "launchSpeed": {
+              "$ref": "#/$defs/param"
+            },
+            "lifetime": {
+              "$ref": "#/$defs/param"
+            },
+            "wallRestitution": {
+              "$ref": "#/$defs/param"
+            }
+          }
+        }
+      }
+    },
+    "shove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reach", "cooldown", "knockbackDistance", "stunTime"],
+      "properties": {
+        "reach": {
+          "$ref": "#/$defs/param"
+        },
+        "cooldown": {
+          "$ref": "#/$defs/param"
+        },
+        "knockbackDistance": {
+          "$ref": "#/$defs/param"
+        },
+        "stunTime": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "lives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "respawnDelay", "respawnInvulnerability"],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/param"
+        },
+        "respawnDelay": {
+          "$ref": "#/$defs/param"
+        },
+        "respawnInvulnerability": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["oneHitKill", "winCondition", "snowballOnJump", "leftBehindSnowballExpires", "shoveDefeatsEnemies", "respawnLocation", "respawnKeepsDefeatedEnemies", "respawnKeepsCollectedItems", "respawnKeepsScore", "respawnClearsSnowballs"],
+      "properties": {
+        "oneHitKill": {
+          "type": "boolean"
+        },
+        "winCondition": {
+          "enum": ["clear_all_enemies"]
+        },
+        "snowballOnJump": {
+          "enum": ["leave_on_ground"],
+          "description": "Jumping while holding a snowball leaves it on the ground."
+        },
+        "leftBehindSnowballExpires": {
+          "const": false,
+          "description": "A left-behind snowball persists until pushed again or released."
+        },
+        "shoveDefeatsEnemies": {
+          "const": false,
+          "description": "Shove knocks back and stuns only; it never defeats an enemy."
+        },
+        "respawnLocation": {
+          "enum": ["level_start"]
+        },
+        "respawnKeepsDefeatedEnemies": {
+          "const": true
+        },
+        "respawnKeepsCollectedItems": {
+          "const": true
+        },
+        "respawnKeepsScore": {
+          "const": true
+        },
+        "respawnClearsSnowballs": {
+          "const": true
+        }
+      }
+    },
+    "camera": {
+      "description": "Vertical follow. Horizontal camera is fixed in M1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["followScreenYRatio", "smoothingTime", "deadzoneHeight"],
+      "properties": {
+        "followScreenYRatio": {
+          "$ref": "#/$defs/param"
+        },
+        "smoothingTime": {
+          "$ref": "#/$defs/param"
+        },
+        "deadzoneHeight": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabledOnStart", "storageKey", "exportFilename", "overlays"],
+      "properties": {
+        "enabledOnStart": {
+          "type": "boolean"
+        },
+        "storageKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportFilename": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+\\.json$"
+        },
+        "overlays": {
+          "description": "Initial overlay flags. The debug toggle key lives in input.json (action debug_toggle).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hitboxes", "velocities", "mass", "surfaceType", "slopeAngles", "patrolBounds", "cameraBounds"],
+          "properties": {
+            "hitboxes": {
+              "type": "boolean"
+            },
+            "velocities": {
+              "type": "boolean"
+            },
+            "mass": {
+              "type": "boolean"
+            },
+            "surfaceType": {
+              "type": "boolean"
+            },
+            "slopeAngles": {
+              "type": "boolean"
+            },
+            "patrolBounds": {
+              "type": "boolean"
+            },
+            "cameraBounds": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "description": "Level ids in play order; each needs data/levels/<id>.json."
+    }
+  },
+  "$defs": {
+    "param": {
+      "description": "Tunable value shown as a debug slider. Invariants (validator): min < max, min <= value <= max, step > 0, value on the min + n*step grid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "min", "max", "step", "unit"],
+      "properties": { "value": {"type":"number"}, "min": {"type":"number"}, "max": {"type":"number"}, "step": {"type":"number","exclusiveMinimum":0}, "unit": {"type":"string","enum":["px","px/s","px/s^2","s","deg","ratio","mass","mass/px","points","lives","Hz"]} }
+    }
+  }
+}

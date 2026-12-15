@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frost Twins enemies.json",
+  "description": "Enemy definitions keyed by id. M1: snow_imp only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "enemies"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "enemies": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "description": "defeatMass: a released snowball of at least this mass defeats the enemy; lighter knocks back at knockbackSpeedPerMass * snowballMass / mass. Single source for the defeat threshold.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["displayName", "behavior", "width", "height", "mass", "patrolSpeed", "hopInterval", "hopSpeed", "hopForwardSpeed", "defeatMass", "knockbackSpeedPerMass", "score"],
+          "properties": {
+            "displayName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "behavior": {
+              "enum": ["hopper"],
+              "description": "M1 supports hopper only; M2 enemies extend this enum."
+            },
+            "width": {
+              "$ref": "#/$defs/param"
+            },
+            "height": {
+              "$ref": "#/$defs/param"
+            },
+            "mass": {
+              "$ref": "#/$defs/param"
+            },
+            "patrolSpeed": {
+              "$ref": "#/$defs/param"
+            },
+            "hopInterval": {
+              "$ref": "#/$defs/param"
+            },
+            "hopSpeed": {
+              "$ref": "#/$defs/param"
+            },
+            "hopForwardSpeed": {
+              "$ref": "#/$defs/param"
+            },
+            "defeatMass": {
+              "$ref": "#/$defs/param"
+            },
+            "knockbackSpeedPerMass": {
+              "$ref": "#/$defs/param"
+            },
+            "score": {
+              "$ref": "#/$defs/param"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "param": {
+      "description": "Tunable value shown as a debug slider. Invariants (validator): min < max, min <= value <= max, step > 0, value on the min + n*step grid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "min", "max", "step", "unit"],
+      "properties": { "value": {"type":"number"}, "min": {"type":"number"}, "max": {"type":"number"}, "step": {"type":"number","exclusiveMinimum":0}, "unit": {"type":"string","enum":["px","px/s","px/s^2","s","deg","ratio","mass","mass/px","points","lives","Hz"]} }
+    }
+  }
+}
