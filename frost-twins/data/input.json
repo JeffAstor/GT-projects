@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "actions": {
+    "move_left": {
+      "keyboard": ["ArrowLeft", "KeyA"],
+      "joypad": {
+        "buttons": [14],
+        "axes": [
+          { "index": 0, "direction": -1 }
+        ]
+      }
+    },
+    "move_right": {
+      "keyboard": ["ArrowRight", "KeyD"],
+      "joypad": {
+        "buttons": [15],
+        "axes": [
+          { "index": 0, "direction": 1 }
+        ]
+      }
+    },
+    "jump": {
+      "keyboard": ["Space", "ArrowUp", "KeyW"],
+      "joypad": {
+        "buttons": [0],
+        "axes": []
+      }
+    },
+    "snowball": {
+      "keyboard": ["KeyJ", "KeyZ"],
+      "joypad": {
+        "buttons": [2],
+        "axes": []
+      }
+    },
+    "shove": {
+      "keyboard": ["KeyK", "KeyX"],
+      "joypad": {
+        "buttons": [1],
+        "axes": []
+      }
+    },
+    "pause": {
+      "keyboard": ["Escape", "KeyP"],
+      "joypad": {
+        "buttons": [9],
+        "axes": []
+      }
+    },
+    "debug_toggle": {
+      "keyboard": ["Backquote", "F2"],
+      "joypad": {
+        "buttons": [8],
+        "axes": []
+      }
+    },
+    "reset_level": {
+      "keyboard": ["Delete"],
+      "joypad": {
+        "buttons": [],
+        "axes": []
+      }
+    }
+  },
+  "joypad": {
+    "deadzone": { "value": 0.25, "min": 0.05, "max": 0.6, "step": 0.05, "unit": "ratio" }
+  },
+  "touch": {
+    "controls": [
+      {
+        "id": "touch_left",
+        "action": "move_left",
+        "shape": "circle",
+        "anchor": "bottom_left",
+        "offsetX": 40,
+        "offsetY": 40,
+        "width": 120,
+        "height": 120
+      },
+      {
+        "id": "touch_right",
+        "action": "move_right",
+        "shape": "circle",
+        "anchor": "bottom_left",
+        "offsetX": 190,
+        "offsetY": 40,
+        "width": 120,
+        "height": 120
+      },
+      {
+        "id": "touch_jump",
+        "action": "jump",
+        "shape": "circle",
+        "anchor": "bottom_right",
+        "offsetX": 40,
+        "offsetY": 40,
+        "width": 128,
+        "height": 128
+      },
+      {
+        "id": "touch_snowball",
+        "action": "snowball",
+        "shape": "circle",
+        "anchor": "bottom_right",
+        "offsetX": 190,
+        "offsetY": 40,
+        "width": 112,
+        "height": 112
+      },
+      {
+        "id": "touch_shove",
+        "action": "shove",
+        "shape": "circle",
+        "anchor": "bottom_right",
+        "offsetX": 40,
+        "offsetY": 190,
+        "width": 96,
+        "height": 96
+      },
+      {
+        "id": "touch_pause",
+        "action": "pause",
+        "shape": "rect",
+        "anchor": "top_right",
+        "offsetX": 24,
+        "offsetY": 24,
+        "width": 72,
+        "height": 72
+      },
+      {
+        "id": "touch_debug",
+        "action": "debug_toggle",
+        "shape": "rect",
+        "anchor": "top_right",
+        "offsetX": 116,
+        "offsetY": 24,
+        "width": 72,
+        "height": 72
+      }
+    ],
+    "gestures": {
+      "tapToMove": {
+        "enabled": true,
+        "stopDistance": { "value": 24, "min": 8, "max": 100, "step": 2, "unit": "px" }
+      },
+      "swipeUpJump": {
+        "enabled": true,
+        "minDistance": { "value": 80, "min": 30, "max": 300, "step": 5, "unit": "px" }
+      }
+    }
+  }
+}

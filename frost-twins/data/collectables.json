@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "collectables": {
+    "ice_berry": {
+      "displayName": "Ice Berry",
+      "score": { "value": 100, "min": 10, "max": 1000, "step": 10, "unit": "points" },
+      "pickupRadius": { "value": 28, "min": 8, "max": 64, "step": 2, "unit": "px" },
+      "effects": []
+    }
+  }
+}
