@@ -1,0 +1,1325 @@
+{
+  "record_version": "1.5.0",
+  "record_format_note": "Follows the game-project-records master record format (required top-level fields) plus structured sections. Canonical local copy: projects/frost-twins/project.json; repo copy intended at JeffAstor/GT-projects frost-twins/project.json.",
+  "name": "Frost Twins",
+  "slug": "frost-twins",
+  "status": "active",
+  "scope": "M1 (reduced, approved 2026-12-12): slim vertical slice. One elf only, the female (lighter twin), Version 2 style (pink/white puffy vest, icy hair details). One enemy only, Snow Imp (small light hopper). One collectable only, Ice Berry (score only; schema reserves an empty effects field). No winter objects in M1. Small, simple, mostly vertical-scrolling Level 1, landscape, tested on a 4K/HD PC monitor and a modern mobile phone. Focus: character control, animations, Growing Snow Mass (roll to grow, slope slowdown/blocking, release rolls forward and launches, lasts 1.5 s, secondary shove), ice momentum, 2 lives / one-hit kill, clear-all-enemies goal. Keyboard, joypad and touch via one input layer. Plain Canvas 2D (suitable WebGL 2D library only if it fits). Toggleable debug/simple-editor window: live JSON edit, spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level, debug visuals toggle, browser save/load JSON; all values in validated JSON. Placeholder art OK for M1-B2 to M1-B5. Animation approval gate: GT-Artist pauses and shows Jeff options before locking final frames, especially the female elf. Audio: Jeff generates 2 Suno tracks and 13 ElevenLabs SFX and uploads later. Git: JeffAstor/GT-projects, commit to main; local work in /workspace/frost-twins/ while connector write access is 403.",
+  "current_milestone": "Milestone 1 — Slim Vertical Slice (Control, Animations, Snow Mass, Debug/JSON)",
+  "definition_of_done": "Small mostly vertical-scrolling Level 1 loads from level JSON and is completed by clearing all Snow Imps, in the live engine in landscape on a 4K/HD PC monitor and a modern mobile phone; the female elf is controllable with keyboard, joypad and touch through one input layer, with her animations; Growing Snow Mass works: roll to grow, uphill push slowed or blocked by slope angle, release rolls forward and launches and expires after 1.5 s, shove works as secondary; ice conserves momentum; Snow Imp reacts to snowball/shove by mass; Ice Berry adds score; player has 2 lives and dies in one hit; debug window toggles and supports live JSON edit, spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level, debug visuals toggle, and browser save/load JSON; all data passes schema validation; any generated animations (especially the female elf) were approved by Jeff from presented options before final frames were locked; GT-Playtester completes the walkthrough blind with no blocking bugs; Jeff signs off.",
+  "open_blocks": [
+    "M1-B2: Core engine, input layer, movement & ice/momentum physics"
+  ],
+  "decisions": [
+    {
+      "date": "2026-12-12",
+      "decision": "Engine: plain Canvas 2D in the browser; a suitable WebGL 2D library is acceptable if one fits.",
+      "reason": "Jeff's answer to Q1."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Twin control: single-player swap between the twins for M1.",
+      "reason": "Jeff's answer to Q2."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Lighter twin is the female elf; heavier twin is the male elf.",
+      "reason": "Jeff's answer to Q3."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Growing Snow Mass: pushing the snowball up slopes is harder (slower) or impossible, depending on slope angle.",
+      "reason": "Jeff's answer to Q4."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Released snowball rolls forward and launches.",
+      "reason": "Jeff's answer to Q5."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Level goal: clear all enemies to complete the level. Level 1 is mostly vertical scrolling. 2 lives; one hit kills the player (health may be added later).",
+      "reason": "Jeff's answer to Q6."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Debug JSON save and load happen in the browser: client-side download and file upload.",
+      "reason": "Jeff's answer to Q7."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Resolution: modern phone resolution, not low-res. Tested on PC and mobile phone.",
+      "reason": "Jeff's answer to Q8."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Winter objects confirmed: pushable ice block, breakable snow pile, hanging icicle.",
+      "reason": "Jeff's answer to Q9."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Version 2 style reference images exist; Jeff will confirm them and pass them to GT-Artist.",
+      "reason": "Jeff's answer to Q10."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Placeholder art approved for M1-B2 to M1-B5.",
+      "reason": "Jeff's answer to Q11."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Git: commit directly to main.",
+      "reason": "Jeff's answer to Q12."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Landscape orientation for M1 (for the moment). Jeff will test on a 4K or HD monitor on a PC, alongside modern phone resolution with responsive scaling.",
+      "reason": "Jeff's update on orientation and testing display."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "JeffAstor/GT-projects visibility changed to public so bots can read/write directly to main.",
+      "reason": "Private access setup was unclear; Jeff made the repo public."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Reduced M1 scope approved: female elf only, Snow Imp only, Ice Berry only, no winter objects, small simple mostly vertical-scrolling Level 1. Male elf + twin swap, Ice Bat, Frost Yeti, Crystal Crab, Snowflake Cookie, Paper Lantern and all 3 winter objects move to M2.",
+      "reason": "Jeff approved a slimmer vertical slice focused on control, animations, Growing Snow Mass and debug/JSON."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Block M1-B1 (Foundations) opened.",
+      "reason": "Jeff approved the reduced M1 scope and instructed GT-Producer to open M1-B1."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Audio: Jeff generates the 2 Suno music tracks and 13 ElevenLabs SFX himself and uploads them later.",
+      "reason": "Jeff's note."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Animation approval gate: when animations are generated (especially the female elf), GT-Artist must pause and present options for Jeff to approve before locking final frames.",
+      "reason": "Jeff wants to confirm he likes the animations before they are final."
+    },
+    {
+      "date": "2026-12-12",
+      "decision": "Active work happens in the local workspace /workspace/frost-twins/ while GitHub connector write access returns 403, until repo write access is enabled or GT-Code commits via CloudAgent/git.",
+      "reason": "Push to JeffAstor/GT-projects failed with 403 Resource not accessible by integration."
+    },
+    {
+      "date": "2026-12-15",
+      "decision": "M1 music and sound effects are uploaded to JeffAstor/GT-projects: data/music/ (2 tracks) and data/sound-effects/ (13 SFX), at the repo root.",
+      "reason": "Jeff reported the upload so the team can reference the files. No new block was opened."
+    },
+    {
+      "date": "2026-12-15",
+      "decision": "Block M1-B2 (Core engine, input layer, movement & ice/momentum physics) approved and opened for GT-Code.",
+      "reason": "Jeff approved M1-B2 on 2026-12-15."
+    }
+  ],
+  "stale": [],
+  "estimates": {
+    "milestone_1_total": "4-6 working days",
+    "m1_b1": "~1 working day",
+    "m1_b2": "~1 working day",
+    "m1_b3": "~1 working day",
+    "m1_b4": "~0.5 working day",
+    "m1_b5": "~0.5-1 working day",
+    "m1_b6_art_ui_parallel": "~1-2 working days (parallel; includes Jeff's animation approval gate, which may add waiting time)",
+    "m1_b7": "~0.5-1 working day",
+    "confidence": "high",
+    "note": "Revised for the reduced M1 scope approved on 2026-12-12."
+  },
+  "last_updated": "2026-12-15",
+  "last_updated_by": "GT-Producer",
+  "repository": {
+    "full_name": "JeffAstor/GT-projects",
+    "visibility": "public",
+    "default_branch": "main",
+    "game_folder": "frost-twins/",
+    "record_path_in_repo": "frost-twins/project.json",
+    "local_record_path": "projects/frost-twins/project.json",
+    "git_policy": "Commit directly to main (Jeff, 2026-12-12).",
+    "access_note": "Made public by Jeff on 2026-12-12. Read access via user-GitHub-xai confirmed. Write access NOT verified: pushing frost-twins/project.json via user-GitHub-xai create_or_update_file returned 403 'Resource not accessible by integration' (the connector lacks write permission). Record not yet in the repo.",
+    "local_workspace_path": "/workspace/frost-twins/",
+    "workspace_note": "Active work happens in /workspace/frost-twins/ while connector write access is 403, until repo write access is enabled or GT-Code commits via CloudAgent/git."
+  },
+  "owner": "Jeff Astor (GitHub: JeffAstor)",
+  "locked_design": {
+    "source": "Jeff, 2026-12-12 (kickoff brief, answers to the 12 M1 questions, orientation/repo updates, approved reduced M1 scope)",
+    "style": "80s Japanese arcade spirit with NeoGeo-level colour and detail. Cute winter theme, happy and colourful, no Santa or Christian imagery. Animated backgrounds with snow and wind.",
+    "platforms": "Flats and slopes, textured icy/snow look.",
+    "characters": "Male and female elf twins, Version 2 style: puffy vests, red/white (male) and pink/white (female), icy hair details. Female is the lighter elf (faster acceleration, higher jump, weaker shove, slower mass growth); male is the heavier elf (slower acceleration, lower jump, stronger shove, faster mass growth). Version 2 reference images exist; Jeff will confirm and pass them to GT-Artist.",
+    "core_mechanic_m1": "Growing Snow Mass: roll to gain size and mass; pushing the snowball up slopes is harder (slower) or impossible depending on slope angle; release rolls forward and launches as a physics object that lasts 1.5 seconds. Shove is present but secondary. All gameplay and physics values in an editable JSON file.",
+    "physics": "Simple weight and momentum. Ice conserves momentum.",
+    "enemies": [
+      {
+        "id": "snow_imp",
+        "desc": "small light hopper"
+      },
+      {
+        "id": "ice_bat",
+        "desc": "flying medium"
+      },
+      {
+        "id": "frost_yeti",
+        "desc": "slow heavy"
+      },
+      {
+        "id": "crystal_crab",
+        "desc": "scuttling medium-heavy"
+      }
+    ],
+    "collectables": "Cute winter items (ice berry, snowflake cookie, paper lantern style). Score only for now, but data must allow future effects on character or level.",
+    "winter_objects": "Confirmed: pushable ice block, breakable snow pile, hanging icicle. One of each per level for testing mass interactions.",
+    "levels": "Data-driven so more can be inserted. Support horizontal and vertical scrolling. M1 Level 1 is mostly vertical scrolling. Level is completed by clearing all enemies. Boss later (level 3 or insertable).",
+    "controls": "Keyboard, joypad and touch (tap-to-move / gesture). Input layer clear and easy to modify.",
+    "presentation": "80s arcade. Attract mode and skippable how-to-play come after the first level is playable (M2 if needed).",
+    "debug": "Toggleable debug/simple-editor window in M1: live JSON edit, spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level, debug visuals toggle, save JSON (browser download) and load JSON (browser file upload).",
+    "audio": "Jeff generates the 2 Suno music tracks and 13 ElevenLabs SFX himself and uploads them later.",
+    "engine": "Plain Canvas 2D in the browser; a suitable WebGL 2D library is acceptable if one fits.",
+    "twin_control": "Single-player swap between the twins for M1.",
+    "lives_and_failure": "2 lives; one hit kills the player. Health may be added later.",
+    "resolution_and_platforms": "Landscape orientation for the moment. Modern phone resolution, not low-res; crisp high-detail NeoGeo-level art, responsive scaling. Tested on a 4K or HD monitor on a PC and on mobile phones.",
+    "art_placeholders": "Placeholder art approved for M1-B2 to M1-B5.",
+    "orientation": "Landscape (for the moment).",
+    "m1_characters": "M1: female elf only (lighter twin), Version 2 style, pink/white puffy vest, icy hair details. Male elf (heavier twin) and twin swap move to M2. Full twin design (light/heavy split) stays locked for later.",
+    "m1_enemies": "M1: Snow Imp only (small light hopper). Ice Bat, Frost Yeti, Crystal Crab move to M2.",
+    "m1_collectables": "M1: Ice Berry only, score only; schema reserves an empty effects field. Snowflake Cookie and Paper Lantern move to M2.",
+    "m1_winter_objects": "M1: none. Pushable ice block, breakable snow pile and hanging icicle move to M2.",
+    "m1_level": "Small, simple, mostly vertical-scrolling Level 1, landscape; tested on 4K/HD PC monitor and modern mobile phone.",
+    "animation_approval_gate": "When animations are generated (especially the female elf), GT-Artist must pause and present options for Jeff to approve before locking final frames."
+  },
+  "team": [
+    {
+      "bot": "GT-Producer",
+      "role": "Scope, milestones, estimates, change control, gates, master project.json record."
+    },
+    {
+      "bot": "GT-GamesDesigner",
+      "role": "Systems, missions/levels, economy, balance, walkthroughs."
+    },
+    {
+      "bot": "GT-TechnicalDesigner",
+      "role": "Data schema, validation on every write, single source of truth."
+    },
+    {
+      "bot": "GT-Code",
+      "role": "Engine, data loading, gameplay and debug features from validated schema and design."
+    },
+    {
+      "bot": "GT-Artist",
+      "role": "2D art, project style guide JSON (palette, proportions, asset status)."
+    },
+    {
+      "bot": "GT-UI",
+      "role": "Interfaces, HUD, debug/editor UI, onboarding hints, polish."
+    },
+    {
+      "bot": "GT-Narrative",
+      "role": "Mission/level text, result lines, tone/taste file."
+    },
+    {
+      "bot": "GT-Playtester",
+      "role": "Early and repeated blind plays, walkthrough verification for Definition of Done."
+    }
+  ],
+  "milestones": {
+    "milestone_1": {
+      "id": "M1",
+      "title": "Slim Vertical Slice (Control, Animations, Snow Mass, Debug/JSON)",
+      "state": "active-m1-b1-open",
+      "goal": "M1 (reduced, approved 2026-12-12): slim vertical slice. One elf only, the female (lighter twin), Version 2 style (pink/white puffy vest, icy hair details). One enemy only, Snow Imp (small light hopper). One collectable only, Ice Berry (score only; schema reserves an empty effects field). No winter objects in M1. Small, simple, mostly vertical-scrolling Level 1, landscape, tested on a 4K/HD PC monitor and a modern mobile phone. Focus: character control, animations, Growing Snow Mass (roll to grow, slope slowdown/blocking, release rolls forward and launches, lasts 1.5 s, secondary shove), ice momentum, 2 lives / one-hit kill, clear-all-enemies goal. Keyboard, joypad and touch via one input layer. Plain Canvas 2D (suitable WebGL 2D library only if it fits). Toggleable debug/simple-editor window: live JSON edit, spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level, debug visuals toggle, browser save/load JSON; all values in validated JSON. Placeholder art OK for M1-B2 to M1-B5. Animation approval gate: GT-Artist pauses and shows Jeff options before locking final frames, especially the female elf. Audio: Jeff generates 2 Suno tracks and 13 ElevenLabs SFX and uploads later. Git: JeffAstor/GT-projects, commit to main; local work in /workspace/frost-twins/ while connector write access is 403.",
+      "blocks": [
+        {
+          "id": "M1-B1",
+          "name": "Foundations: schema, starter data, repo skeleton",
+          "owners": [
+            "GT-TechnicalDesigner",
+            "GT-GamesDesigner",
+            "GT-Code"
+          ],
+          "deliverables": [
+            "frost-twins/README.md (setup/run, commit-to-main note, local workspace note)",
+            "frost-twins/index.html + src/ skeleton (plain Canvas 2D bootstrap that loads and validates data)",
+            "frost-twins/data/gameplay.json (female elf stats, snowball growth/lifetime 1.5 s, slope push thresholds, release roll+launch, shove, physics, ice friction, lives 2, one-hit kill, scoring; min/max ranges)",
+            "frost-twins/data/enemies.json (Snow Imp only in M1; schema extensible for M2 enemies)",
+            "frost-twins/data/collectables.json (Ice Berry only in M1; reserved empty effects field)",
+            "frost-twins/data/levels/level_01.json (small, simple, mostly vertical layout, taller than the screen, Snow Imp and Ice Berry placements, clear-all-enemies goal)",
+            "frost-twins/data/input.json (keyboard, gamepad, touch; no swap action needed in M1)",
+            "frost-twins/data/display.json or display settings (landscape orientation, modern phone logical resolution, responsive scaling for 4K/HD PC monitors and mobile phones)",
+            "frost-twins/data/schema/*.schema.json + validator (runs on every write)",
+            "frost-twins/docs/design-m1.md (reduced M1 rules incl. slope rule, release, clear-all-enemies goal, lives; Level 1 layout and walkthrough)",
+            "projects/frost-twins/ domain notes for owners (design-status.md, data-schema notes)"
+          ],
+          "estimate_days": "~1",
+          "depends_on": [],
+          "state": "done",
+          "status": "done",
+          "approved_by": "Jeff Astor",
+          "approved_date": "2026-12-12",
+          "workspace": "/workspace/frost-twins/ (repo frost-twins/ once write access works)",
+          "definition_of_done": [
+            "Validator runs and passes on every starter data file; a deliberately broken file is rejected with a clear error.",
+            "Schema and data cover every M1 value: female elf stats, snowball growth, slope thresholds, release roll + launch, 1.5 s lifetime, shove, ice friction, 2 lives, one-hit kill, Snow Imp, Ice Berry with empty effects field, input bindings, landscape display/scaling. Schemas stay extensible for M2 additions without parallel data.",
+            "level_01.json is small, simple and taller than one screen, places Snow Imps and Ice Berries, contains no winter objects, and leaves no Snow Imp unreachable.",
+            "design-m1.md states the reduced M1 rules and a Level 1 walkthrough that clears all Snow Imps.",
+            "frost-twins/ loads in a browser in landscape on a 4K/HD PC monitor and at mobile phone size, loads the data, and shows validation passing in the live page.",
+            "Only the files listed in the block are touched; committed to main if write access works, otherwise left in /workspace/frost-twins/ and reported.",
+            "Owners report to GT-Producer (what changed, what was checked, what is still open); GT-Producer updates the record and confirms the block done before M1-B2 opens."
+          ],
+          "completed_date": "2026-12-12",
+          "verification": "PASS: ./tools/validate (5 files, 579 checks), selftest.mjs (51/51), headless Chrome verified at 1920x1080, 3840x2160, and 874x402 DPR 3. Local workspace /workspace/frost-twins/ ready; GitHub push pending write access."
+        },
+        {
+          "id": "M1-B2",
+          "name": "Core engine, input layer, movement and physics",
+          "owners": [
+            "GT-Code"
+          ],
+          "deliverables": [
+            "Plain Canvas 2D game loop with fixed timestep",
+            "Landscape display with responsive scaling for modern phone resolution on 4K/HD PC monitors and mobile phones",
+            "Input layer mapping keyboard, gamepad and touch to named actions",
+            "Female elf movement from JSON: run, jump, slopes; placeholder animations",
+            "Surface types incl. ice with momentum conservation",
+            "Vertical-scrolling camera for Level 1 (horizontal support kept in camera)",
+            "Placeholder art"
+          ],
+          "estimate_days": "~1",
+          "depends_on": [
+            "M1-B1"
+          ],
+          "state": "open",
+          "status": "open",
+          "approved_by": "Jeff Astor",
+          "approved_date": "2026-12-15"
+        },
+        {
+          "id": "M1-B3",
+          "name": "Growing Snow Mass and shove",
+          "owners": [
+            "GT-Code",
+            "GT-GamesDesigner"
+          ],
+          "deliverables": [
+            "Roll to grow snowball size and mass",
+            "Uphill push slowed or blocked by slope angle (JSON thresholds)",
+            "Release: snowball rolls forward and launches, 1.5 s lifetime (JSON)",
+            "Snowball collisions with terrain and Snow Imp; momentum transfer by mass",
+            "Shove action (secondary)",
+            "2 lives, one-hit kill, respawn; level complete when all Snow Imps are cleared; game over"
+          ],
+          "estimate_days": "~1",
+          "depends_on": [
+            "M1-B2"
+          ],
+          "state": "not-started"
+        },
+        {
+          "id": "M1-B4",
+          "name": "Snow Imp, Ice Berry, Level 1",
+          "owners": [
+            "GT-Code",
+            "GT-GamesDesigner"
+          ],
+          "deliverables": [
+            "Snow Imp hopping behaviour from data",
+            "Ice Berry score collectable with reserved empty effects field",
+            "Small, simple, mostly vertical-scrolling Level 1 playable end to end from level JSON"
+          ],
+          "estimate_days": "~0.5",
+          "depends_on": [
+            "M1-B3"
+          ],
+          "state": "not-started"
+        },
+        {
+          "id": "M1-B5",
+          "name": "Debug / simple-editor window",
+          "owners": [
+            "GT-Code",
+            "GT-UI"
+          ],
+          "deliverables": [
+            "Toggleable debug/simple-editor panel usable on PC (and mobile if practical)",
+            "Live JSON edit with validation",
+            "Spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level",
+            "Debug visuals toggle (hitboxes, velocities, mass, surface type, camera bounds)",
+            "Save JSON via browser download and load JSON via browser file upload"
+          ],
+          "estimate_days": "~0.5-1",
+          "depends_on": [
+            "M1-B4"
+          ],
+          "state": "not-started"
+        },
+        {
+          "id": "M1-B6",
+          "name": "Art and UI pass (parallel; placeholders used in B2-B5). Animation approval gate before locking final frames.",
+          "owners": [
+            "GT-Artist",
+            "GT-UI",
+            "GT-Narrative"
+          ],
+          "deliverables": [
+            "projects/frost-twins/style-guide.json (palette, proportions, asset status, landscape modern phone target resolution)",
+            "Animation options for Jeff's approval (especially female elf) BEFORE final frames are locked",
+            "M1 assets marked m1_required: female elf sheet, snowball stages/release, Snow Imp, Ice Berry, tiles and slopes, vertical background layers, particles",
+            "Arcade HUD (score, lives, snowball size/mass)",
+            "Touch control overlay",
+            "Debug panel layout",
+            "Tone/taste file and minimal level/result text"
+          ],
+          "estimate_days": "~1-2 (parallel)",
+          "depends_on": [
+            "asset list confirmation"
+          ],
+          "state": "not-started",
+          "approval_gate": "GT-Artist pauses and presents animation options to Jeff; final frames are locked only after Jeff approves."
+        },
+        {
+          "id": "M1-B7",
+          "name": "Integration, blind playtest and gate",
+          "owners": [
+            "GT-Code",
+            "GT-Playtester",
+            "GT-Producer"
+          ],
+          "deliverables": [
+            "Approved art and UI integrated",
+            "GT-Playtester blind plays and walkthrough verification in the live engine in landscape on a 4K/HD PC monitor and on a modern mobile phone",
+            "Fix pass for blocking findings",
+            "M1 gate review by GT-Producer with Jeff"
+          ],
+          "estimate_days": "~0.5-1",
+          "depends_on": [
+            "M1-B5",
+            "M1-B6"
+          ],
+          "state": "not-started"
+        }
+      ],
+      "estimate": {
+        "total": "4-6 working days",
+        "confidence": "high"
+      },
+      "definition_of_done": [
+        "Small, simple, mostly vertical-scrolling Level 1 loads from data/levels/level_01.json and is completed by clearing all Snow Imps, in the live engine in landscape on a 4K/HD PC monitor and on a modern mobile phone.",
+        "The female elf (only playable character in M1) is controllable, with her animations, driven only by JSON values.",
+        "Rolling grows the snowball's size and mass; pushing it up slopes is slower or impossible depending on slope angle; releasing it rolls forward and launches a physics object that disappears after 1.5 s (JSON-configurable); shove works and is secondary.",
+        "Simple weight/momentum behaviour is visible; on ice, momentum is conserved (little or no friction) as set in JSON.",
+        "Snow Imp appears in Level 1 and reacts to snowball/shove according to its mass.",
+        "Player starts with 2 lives; one hit kills the player.",
+        "Ice Berry adds score; collectable data has a reserved empty effects field.",
+        "Keyboard, joypad and touch (tap-to-move/gesture) all control the game through the single input layer; bindings are editable in JSON.",
+        "Vertical scrolling works through Level 1.",
+        "Debug window toggles on/off and provides live JSON edit, spawn/remove objects, force-grow/reset snowball, teleport, spawn/kill Snow Imp, reset level, debug visuals toggle, and save JSON (browser download) and load JSON (browser file upload).",
+        "All gameplay/physics data passes schema validation; invalid data is rejected with a clear error.",
+        "Generated animations (especially the female elf) were shown to Jeff as options and approved before final frames were locked.",
+        "GT-Playtester completes the written walkthrough blind in the live engine, with no blocking bugs; verdict reported to GT-Producer.",
+        "Jeff reviews the build and signs off M1."
+      ],
+      "deferred_to_m2": [
+        "Male elf and twin swap",
+        "Ice Bat, Frost Yeti, Crystal Crab",
+        "Snowflake Cookie, Paper Lantern",
+        "Winter objects: pushable ice block, breakable snow pile, hanging icicle",
+        "Attract mode",
+        "Skippable how-to-play / onboarding",
+        "Additional levels beyond level 1 (level format supports them from M1)",
+        "Full final art polish, extra animation frames and extra background layers beyond the M1 set",
+        "Collectable effects on character or level (data reserved in M1)",
+        "High-score table / name entry",
+        "Final music and SFX integration if Jeff's audio is not ready (placeholders in M1)",
+        "Health system (later, if added)",
+        "2-player co-op"
+      ],
+      "locked_parameters": {
+        "engine": "Plain Canvas 2D (WebGL 2D library only if it fits)",
+        "twin_control": "No swap in M1; male elf + twin swap in M2",
+        "lighter_twin": "female",
+        "slope_rule": "Pushing the snowball up slopes is slower or impossible depending on slope angle (thresholds in JSON)",
+        "release": "Released snowball rolls forward and launches",
+        "level_1_orientation": "Mostly vertical scrolling",
+        "win_condition": "Clear all enemies",
+        "lives": 2,
+        "damage": "One hit kills (health may be added later)",
+        "debug_json_io": "Browser download (save) and file upload (load)",
+        "resolution": "Modern phone resolution, landscape, responsive; tested on 4K/HD PC monitors and mobile phones",
+        "winter_objects": "none in M1 (all 3 in M2)",
+        "placeholders": "OK for M1-B2 to M1-B5",
+        "git": "Commit directly to main",
+        "orientation": "Landscape (for the moment)",
+        "m1_character": "female elf only (lighter twin)",
+        "m1_enemies": [
+          "snow_imp"
+        ],
+        "m1_collectables": [
+          "ice_berry"
+        ],
+        "level_1": "small, simple, mostly vertical scrolling, landscape",
+        "animation_approval_gate": "Jeff approves animation options before final frames are locked",
+        "audio": "Jeff generates 2 Suno tracks + 13 ElevenLabs SFX, uploads later"
+      }
+    },
+    "milestone_2": {
+      "id": "M2",
+      "title": "Milestone 2 (backlog, not yet planned)",
+      "state": "backlog",
+      "moved_from_m1": [
+        "Male elf (heavier twin) and single-player twin swap",
+        "Ice Bat (flying medium)",
+        "Frost Yeti (slow heavy)",
+        "Crystal Crab (scuttling medium-heavy)",
+        "Snowflake Cookie (collectable)",
+        "Paper Lantern (collectable)",
+        "Winter objects: pushable ice block, breakable snow pile, hanging icicle"
+      ],
+      "backlog": [
+        "Attract mode (80s arcade presentation)",
+        "Skippable how-to-play",
+        "More levels (horizontal and vertical scrolling)",
+        "Boss (level 3 or insertable)",
+        "Collectable effects",
+        "Art polish and audio pass",
+        "2-player co-op",
+        "Health system (if wanted)"
+      ]
+    },
+    "later": [
+      "Boss encounter design and art",
+      "Collectable effects design"
+    ]
+  },
+  "assets": {
+    "state": "reduced M1 set per approved scope; GT-Artist review pending; Version 2 reference images pending Jeff's handoff to GT-Artist; animation approval gate applies",
+    "note": "Initial proposal by GT-Producer. GT-Artist will refine exact dimensions, frame counts and the style guide once approved and once Jeff passes the Version 2 references. Art targets modern phone resolution (high-resolution, crisp), not low-res pixel art; landscape orientation, responsive scaling for 4K/HD PC monitors and mobile phones. Placeholder art is used for M1-B2 to M1-B5.",
+    "audio_note": "Jeff uploaded the reduced-M1 audio to JeffAstor/GT-projects on main (commit 5815f40, 2026-12-15 21:24 London time, message 'Sound effects and music'). Files sit at the repo root, not under frost-twins/: 2 music tracks in data/music/ (level_01_theme.mp3, level_clear_jingle.mp3) and 13 SFX in data/sound-effects/. Team may reference these paths. Audio is not wired into the local game yet; M1-B2 is still awaiting Jeff's approval.",
+    "items": [
+      {
+        "id": "spr_twin_f",
+        "group": "Sprites - Twins",
+        "name": "Female elf twin sheet",
+        "description": "Female elf (lighter twin), Version 2: pink/white puffy vest, icy hair details. Anims: idle, walk/run, jump, fall, land, roll/push snowball, shove, hit, win/lose pose. Animation approval gate: show Jeff options before locking final frames.",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "spr_twin_m",
+        "group": "Sprites - Twins",
+        "name": "Male elf twin sheet",
+        "description": "Version 2: puffy red/white vest, icy hair details. Same animation set as female",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_twin_swap",
+        "group": "Sprites - Twins",
+        "name": "Twin swap / tag effect",
+        "description": "Small sparkle or puff when switching twin (if swap confirmed)",
+        "milestone": "M2",
+        "priority": "M1 (single-player swap confirmed)",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_snowball_stages",
+        "group": "Sprites - Snowball",
+        "name": "Snowball growth stages",
+        "description": "3-5 size stages (e.g. small, medium, large, max) with rolling rotation frames; tint/sparkle variant optional",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "spr_snowball_release",
+        "group": "Sprites - Snowball",
+        "name": "Released snowball",
+        "description": "Rolling/sliding released ball, plus expire/crumble at end of 1.5 s lifetime",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "spr_snowball_form",
+        "group": "Sprites - Snowball",
+        "name": "Snowball formation puff",
+        "description": "Small puff when a twin starts a new snowball",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "spr_enemy_imp",
+        "group": "Sprites - Enemies",
+        "name": "Snow Imp",
+        "description": "Small light hopper: idle, hop, hit/knockback, defeat",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "spr_enemy_bat",
+        "group": "Sprites - Enemies",
+        "name": "Ice Bat",
+        "description": "Flying medium: fly loop, swoop, hit/knockback, defeat",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_enemy_yeti",
+        "group": "Sprites - Enemies",
+        "name": "Frost Yeti",
+        "description": "Slow heavy: walk, idle, shove/attack, hit/stagger, defeat",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_enemy_crab",
+        "group": "Sprites - Enemies",
+        "name": "Crystal Crab",
+        "description": "Scuttling medium-heavy: scuttle, idle, shell guard, hit/knockback, defeat",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_col_berry",
+        "group": "Sprites - Collectables",
+        "name": "Ice berry",
+        "description": "Idle bob/sparkle, collect pop",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "spr_col_cookie",
+        "group": "Sprites - Collectables",
+        "name": "Snowflake cookie",
+        "description": "Idle bob/sparkle, collect pop",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_col_lantern",
+        "group": "Sprites - Collectables",
+        "name": "Paper lantern (winter style)",
+        "description": "Idle sway/glow, collect pop",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_obj_block",
+        "group": "Sprites - Winter objects",
+        "name": "Pushable ice block",
+        "description": "Heavy sliding block for mass tests; idle, sliding, stop",
+        "milestone": "M2",
+        "priority": "M1 (confirmed by Jeff)",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_obj_snowpile",
+        "group": "Sprites - Winter objects",
+        "name": "Snow pile / drift",
+        "description": "Breakable or growable by snowball; intact and broken states",
+        "milestone": "M2",
+        "priority": "M1 (confirmed by Jeff)",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_obj_icicle",
+        "group": "Sprites - Winter objects",
+        "name": "Hanging icicle",
+        "description": "Falls when hit by snowball/shove; hanging, falling, shattered",
+        "milestone": "M2",
+        "priority": "M1 (confirmed by Jeff)",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_obj_spring",
+        "group": "Sprites - Winter objects",
+        "name": "Frozen mushroom / spring pad (optional)",
+        "description": "Bounce object; optional fourth type",
+        "milestone": "M2",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "spr_goal",
+        "group": "Sprites - Level",
+        "name": "Level exit / goal marker",
+        "description": "Optional level-cleared marker/celebration; level completes when all enemies are cleared",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "spr_hazard",
+        "group": "Sprites - Level",
+        "name": "Simple hazard (optional)",
+        "description": "e.g. icy spikes or cold puddle, if design wants hazards in M1",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "tile_snow_flat",
+        "group": "Tiles & Platforms",
+        "name": "Snow flat ground",
+        "description": "Top, middle, left/right edges, inner corners",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "tile_ice_flat",
+        "group": "Tiles & Platforms",
+        "name": "Ice flat ground",
+        "description": "Slippery surface variant with ice texture/shine",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "tile_slopes",
+        "group": "Tiles & Platforms",
+        "name": "Slopes",
+        "description": "Up/down slopes at 2 angles (e.g. 1:1 and 1:2) in snow and ice",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "tile_platform_float",
+        "group": "Tiles & Platforms",
+        "name": "Floating snow/ice platforms",
+        "description": "Small and medium floating platforms with icy underside",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "tile_deco",
+        "group": "Tiles & Platforms",
+        "name": "Decorative tiles",
+        "description": "Snow caps, icicles on ledges, crystals, small winter plants (non-religious)",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "tile_bg_collision",
+        "group": "Tiles & Platforms",
+        "name": "Collision/debug tile markers",
+        "description": "Simple markers for slopes/one-way platforms used by debug view",
+        "milestone": "M1",
+        "priority": "dev only",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "bg_sky",
+        "group": "Backgrounds",
+        "name": "Sky gradient / far sky",
+        "description": "Soft colourful winter sky (day or aurora)",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_far",
+        "group": "Backgrounds",
+        "name": "Far parallax layer",
+        "description": "Distant snowy mountains / village silhouettes, no religious imagery",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_mid",
+        "group": "Backgrounds",
+        "name": "Mid parallax layer",
+        "description": "Snowy trees / hills, slight animation (sway)",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_near",
+        "group": "Backgrounds",
+        "name": "Near parallax layer",
+        "description": "Foreground snow drifts / frosted foliage",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_anim_snow",
+        "group": "Backgrounds",
+        "name": "Falling snow animation",
+        "description": "Looping snow layers, wind-blown drift",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_anim_wind",
+        "group": "Backgrounds",
+        "name": "Wind streaks / gusts",
+        "description": "Animated wind gusts moving snow",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "bg_vertical",
+        "group": "Backgrounds",
+        "name": "Tall background variant for vertical scrolling",
+        "description": "Tall background layers for the mostly vertical-scrolling Level 1",
+        "milestone": "M1",
+        "priority": "M1 (Level 1 is mostly vertical scrolling)",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_snow_puff",
+        "group": "Particles & VFX",
+        "name": "Snow puff",
+        "description": "Landing, rolling, snowball growth",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_snowball_trail",
+        "group": "Particles & VFX",
+        "name": "Snowball trail",
+        "description": "Small snow spray behind rolling ball",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_snowball_expire",
+        "group": "Particles & VFX",
+        "name": "Snowball crumble",
+        "description": "Burst when released snowball expires",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_hit_sparkle",
+        "group": "Particles & VFX",
+        "name": "Hit / impact sparkle",
+        "description": "Snowball or shove hits enemy/object",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_collect",
+        "group": "Particles & VFX",
+        "name": "Collect sparkle",
+        "description": "Collectable pickup",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_defeat",
+        "group": "Particles & VFX",
+        "name": "Enemy defeat poof",
+        "description": "Cute poof, non-violent",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "fx_ice_slide",
+        "group": "Particles & VFX",
+        "name": "Ice slide glints",
+        "description": "Small glints while sliding on ice",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "fx_wind",
+        "group": "Particles & VFX",
+        "name": "Wind particles",
+        "description": "Drifting snow specks in foreground",
+        "milestone": "M1",
+        "priority": "optional",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_optional"
+      },
+      {
+        "id": "ui_hud_frame",
+        "group": "UI & HUD",
+        "name": "Arcade HUD",
+        "description": "Score, lives (2), snowball size/mass meter, Snow Imps remaining",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_font",
+        "group": "UI & HUD",
+        "name": "Arcade pixel/rounded font",
+        "description": "Title and HUD font supporting needed characters",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_portraits",
+        "group": "UI & HUD",
+        "name": "Twin portraits / icons",
+        "description": "Small HUD portrait of the female elf (M1)",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_title",
+        "group": "UI & HUD",
+        "name": "Title screen / logo",
+        "description": "Frost Twins logo, 80s arcade style",
+        "milestone": "M2",
+        "priority": "can be simple in M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "ui_touch",
+        "group": "UI & HUD",
+        "name": "Touch controls overlay",
+        "description": "Tap-to-move markers, gesture hints, optional on-screen buttons",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_debug",
+        "group": "UI & HUD",
+        "name": "Debug/editor panel",
+        "description": "Panel layout, buttons, JSON editor area, toggles",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_results",
+        "group": "UI & HUD",
+        "name": "Level complete / game over screens",
+        "description": "Simple result screens with result line text",
+        "milestone": "M1",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m1_required"
+      },
+      {
+        "id": "ui_attract",
+        "group": "UI & HUD",
+        "name": "Attract mode screens",
+        "description": "Arcade attract loop",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "ui_howto",
+        "group": "UI & HUD",
+        "name": "How-to-play screens",
+        "description": "Skippable instructions",
+        "milestone": "M2",
+        "priority": "M1",
+        "status": "proposed",
+        "source": "generate (GT-Artist / GT-UI) unless noted",
+        "m1_status": "m2_deferred"
+      },
+      {
+        "id": "aud_music",
+        "group": "Audio",
+        "name": "Music",
+        "description": "Level 1 theme; later title/attract/boss themes",
+        "milestone": "M1 (if ready)",
+        "priority": "M1",
+        "status": "uploaded by Jeff to data/music/ on main",
+        "source": "Supplied by Jeff",
+        "m1_status": "m1_available",
+        "paths": [
+          "data/music/level_01_theme.mp3",
+          "data/music/level_clear_jingle.mp3"
+        ]
+      },
+      {
+        "id": "aud_sfx",
+        "group": "Audio",
+        "name": "SFX",
+        "description": "Minimal event list: jump, land, roll/grow snowball, release snowball, snowball expire, shove, hit enemy, enemy defeat, collect, ice slide, twin swap, hurt, level complete, game over, UI select",
+        "milestone": "M1 (if ready)",
+        "priority": "M1",
+        "status": "uploaded by Jeff to data/sound-effects/ on main",
+        "source": "Supplied by Jeff; silent or simple placeholder tones until delivered",
+        "m1_status": "m1_available",
+        "paths": [
+          "data/sound-effects/sfx_berry_collect.mp3",
+          "data/sound-effects/sfx_game_over.mp3",
+          "data/sound-effects/sfx_ice_slide.mp3",
+          "data/sound-effects/sfx_imp_defeat.mp3",
+          "data/sound-effects/sfx_imp_hit.mp3",
+          "data/sound-effects/sfx_jump.mp3",
+          "data/sound-effects/sfx_land.mp3",
+          "data/sound-effects/sfx_player_hit.mp3",
+          "data/sound-effects/sfx_shove.mp3",
+          "data/sound-effects/sfx_snowball_expire.mp3",
+          "data/sound-effects/sfx_snowball_launch.mp3",
+          "data/sound-effects/sfx_snowball_roll.mp3",
+          "data/sound-effects/sfx_ui_click.mp3"
+        ]
+      }
+    ],
+    "summary": {
+      "m1_required": [
+        "spr_twin_f",
+        "spr_snowball_stages",
+        "spr_snowball_release",
+        "spr_enemy_imp",
+        "spr_col_berry",
+        "tile_snow_flat",
+        "tile_ice_flat",
+        "tile_slopes",
+        "tile_platform_float",
+        "bg_sky",
+        "bg_far",
+        "bg_mid",
+        "bg_near",
+        "bg_anim_snow",
+        "bg_anim_wind",
+        "bg_vertical",
+        "fx_snow_puff",
+        "fx_snowball_trail",
+        "fx_snowball_expire",
+        "fx_hit_sparkle",
+        "fx_collect",
+        "fx_defeat",
+        "ui_hud_frame",
+        "ui_font",
+        "ui_portraits",
+        "ui_touch",
+        "ui_debug",
+        "ui_results"
+      ],
+      "m1_optional": [
+        "spr_snowball_form",
+        "spr_goal",
+        "spr_hazard",
+        "tile_deco",
+        "tile_bg_collision",
+        "fx_ice_slide",
+        "fx_wind"
+      ],
+      "m1_optional_until_jeff_uploads": [
+        "aud_music",
+        "aud_sfx"
+      ],
+      "m2_deferred": [
+        "spr_twin_m",
+        "spr_twin_swap",
+        "spr_enemy_bat",
+        "spr_enemy_yeti",
+        "spr_enemy_crab",
+        "spr_col_cookie",
+        "spr_col_lantern",
+        "spr_obj_block",
+        "spr_obj_snowpile",
+        "spr_obj_icicle",
+        "spr_obj_spring",
+        "ui_title",
+        "ui_attract",
+        "ui_howto"
+      ]
+    },
+    "audio_files": {
+      "repo": "JeffAstor/GT-projects",
+      "branch": "main",
+      "commit": "5815f4036f739a68c8e8e5a097b07d8c89de1167",
+      "location_note": "Repo-root folders data/music and data/sound-effects. There is no frost-twins/ folder in the repo yet.",
+      "music": [
+        "data/music/level_01_theme.mp3",
+        "data/music/level_clear_jingle.mp3"
+      ],
+      "sfx": [
+        "data/sound-effects/sfx_berry_collect.mp3",
+        "data/sound-effects/sfx_game_over.mp3",
+        "data/sound-effects/sfx_ice_slide.mp3",
+        "data/sound-effects/sfx_imp_defeat.mp3",
+        "data/sound-effects/sfx_imp_hit.mp3",
+        "data/sound-effects/sfx_jump.mp3",
+        "data/sound-effects/sfx_land.mp3",
+        "data/sound-effects/sfx_player_hit.mp3",
+        "data/sound-effects/sfx_shove.mp3",
+        "data/sound-effects/sfx_snowball_expire.mp3",
+        "data/sound-effects/sfx_snowball_launch.mp3",
+        "data/sound-effects/sfx_snowball_roll.mp3",
+        "data/sound-effects/sfx_ui_click.mp3"
+      ],
+      "wired_into_game": false
+    }
+  },
+  "open_questions": [],
+  "answered_questions": [
+    {
+      "id": "Q1",
+      "question": "Which engine/runtime? Suggest HTML5 browser: plain Canvas 2D with a light custom engine, or Phaser 3. Or Godot (web export)?",
+      "affects": "Repo setup, tooling, debug save-to-file, touch support",
+      "answer": "Engine: plain Canvas 2D in the browser; a suitable WebGL 2D library is acceptable if one fits.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q2",
+      "question": "Twin control: single player switching between the twins (swap button), both on screen with one AI-followed, or 2-player co-op? Suggest single player + swap for M1, co-op later.",
+      "affects": "Input mapping, camera, level design, M1 scope",
+      "answer": "Twin control: single-player swap between the twins for M1.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q3",
+      "question": "Which twin is the lighter one: male or female? And is the split purely stats or also a different snowball look?",
+      "affects": "Stats assignment, art",
+      "answer": "Lighter twin is the female elf; heavier twin is the male elf.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q4",
+      "question": "How does Growing Snow Mass work in detail: does the twin roll a snowball in front while moving on snow, grow only on snow surfaces, and does growth stop at a max size? Can the twin carry/push it up slopes?",
+      "affects": "Core mechanic, physics, level design",
+      "answer": "Growing Snow Mass: pushing the snowball up slopes is harder (slower) or impossible, depending on slope angle.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q5",
+      "question": "On release, does the snowball roll in the facing direction, launch, or drop? Does it defeat enemies on contact, knock them back by mass, or freeze them? What happens when it hits the player?",
+      "affects": "Combat rules, enemy reactions",
+      "answer": "Released snowball rolls forward and launches.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q6",
+      "question": "Lives, hit rules and fail state for M1: how many lives, does enemy contact cost a life, respawn point, and what completes the level (reach goal, clear enemies, collect all)?",
+      "affects": "HUD, level flow, Definition of Done",
+      "answer": "Level goal: clear all enemies to complete the level. Level 1 is mostly vertical scrolling. 2 lives; one hit kills the player (health may be added later).",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q7",
+      "question": "'Save JSON' in the debug window: is downloading the edited JSON file enough, or should it write back to the repo files via a small local dev server?",
+      "affects": "Debug tooling, needs a local server if writing files",
+      "answer": "Debug JSON save and load happen in the browser: client-side download and file upload.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q8",
+      "question": "Target resolution and aspect ratio (e.g. 320x240 or 384x224 scaled up, 4:3 arcade) and target platforms (desktop browser, mobile browser)?",
+      "affects": "Art sizes, HUD layout, touch UI, playtest resolution",
+      "answer": "Resolution: modern phone resolution, not low-res. Tested on PC and mobile phone.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q9",
+      "question": "Winter objects: which types do you want? Proposed: pushable ice block, breakable snow pile, hanging icicle (falls when hit). Optional frozen spring pad.",
+      "affects": "Asset list, mass interaction tests",
+      "answer": "Winter objects confirmed: pushable ice block, breakable snow pile, hanging icicle.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q10",
+      "question": "Do you have the 'Version 2' twin concept art or a reference image the team can use? Where is it?",
+      "affects": "Style guide, character sprites",
+      "answer": "Version 2 style reference images exist; Jeff will confirm them and pass them to GT-Artist.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q11",
+      "question": "Should M1 use placeholder art until GT-Artist delivers, so code can proceed in parallel?",
+      "affects": "Schedule",
+      "answer": "Placeholder art approved for M1-B2 to M1-B5.",
+      "answered": "2026-12-12"
+    },
+    {
+      "id": "Q12",
+      "question": "Should commits go straight to main in GT-projects, or via branches/pull requests per block?",
+      "affects": "Change control",
+      "answer": "Git: commit directly to main.",
+      "answered": "2026-12-12"
+    }
+  ],
+  "follow_ups_non_blocking": [
+    "Jeff to pass the Version 2 reference images to GT-Artist before M1-B6.",
+    "Jeff approves animation options (especially the female elf) before final frames are locked.",
+    "GitHub write access: connector returned 403; work stays in /workspace/frost-twins/ until write access is enabled or GT-Code commits via CloudAgent/git.",
+    "Exact logical landscape resolution for 'modern phone resolution' to be proposed by GT-TechnicalDesigner/GT-UI in M1-B1 for Jeff to confirm.",
+    "Audio is uploaded at repo-root data/music/ and data/sound-effects/. Wiring it into the game is not started; do not start that until Jeff confirms the next block."
+  ],
+  "suggestions": [
+    "Put every tunable (twin stats, snowball growth/lifetime, slope push thresholds, release speed/launch, friction per surface, enemy mass) in data/gameplay.json with min/max ranges so the debug editor can show sliders.",
+    "Reserve an 'effects' array on collectables now, empty in M1, so future character/level effects need no schema change.",
+    "Use placeholder shapes/colours keyed to the style guide palette for M1-B2 to M1-B5.",
+    "Run blocks one at a time with a check after each.",
+    "Show an enemies-remaining counter in the HUD since the goal is to clear all enemies.",
+    "Make sure no enemy in the vertical Level 1 can be left unreachable or scrolled past permanently, or the clear-all-enemies goal could soft-lock."
+  ],
+  "gate": {
+    "team_work_started": true,
+    "active_block": "M1-B2",
+    "active_block_owners": [
+      "GT-Code"
+    ],
+    "next": "GT-Code completes M1-B2 and reports to GT-Producer. M1-B3 opens only after M1-B2 is confirmed done.",
+    "last_closed_block": "M1-B1",
+    "last_closed_date": "2026-12-12"
+  },
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "by": "GT-Producer",
+      "change": "Created Frost Twins project record from Jeff's locked design. M1 block drafted, asset list proposed, status awaiting-m1-confirmation. No team work started."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-12",
+      "by": "GT-Producer",
+      "change": "Recorded Jeff's 12 locked M1 decisions; migrated to the game-project-records format (required top-level fields; repository/assets/changelog section names). Level 1 is now mostly vertical scrolling, so tall/vertical background layers moved into M1. Target is modern phone resolution on PC and mobile, not low-res. Added slope push rule, forward roll + launch release, clear-all-enemies goal, 2 lives with one-hit kill, browser save/load JSON, confirmed winter objects, female lighter / male heavier, single-player swap, plain Canvas 2D, placeholders for B2-B5, commit to main. Estimates revised to 9-13 working days. Status ready-to-open-m1-b1; M1-B1 brief drafted, pending Jeff approval."
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-12",
+      "by": "GT-Producer",
+      "change": "Recorded Jeff's updates: landscape orientation for M1, testing on 4K/HD PC monitors as well as mobile phones; JeffAstor/GT-projects is now public so bots can read/write directly to main. Updated repository visibility, scope, locked design, M1 parameters, M1-B1 display note, Definition of Done and asset note. Status remains ready-to-open-m1-b1; M1-B1 not opened."
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-12",
+      "by": "GT-Producer",
+      "change": "Applied Jeff's approved reduced M1 scope (female elf only, Snow Imp only, Ice Berry only, no winter objects, small simple vertical Level 1, debug/JSON kept). Moved male elf + twin swap, Ice Bat, Frost Yeti, Crystal Crab, Snowflake Cookie, Paper Lantern and 3 winter objects to milestone_2; renamed milestone keys to milestone_1/milestone_2. Recorded audio self-generated by Jeff, animation approval gate, and local workspace /workspace/frost-twins/. Estimates revised to 4-6 working days (high). Status active; M1-B1 opened (approved by Jeff Astor, 2026-12-12)."
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-12-12",
+      "author": "GT-Producer",
+      "summary": "Closed Block M1-B1 (verified validator 579/579, selftest 51/51, live browser HD/4K/mobile). Prepared Block M1-B2 for Jeff approval. No bots started on M1-B2 yet."
+    },
+    {
+      "version": "1.4.1",
+      "date": "2026-12-15",
+      "by": "GT-Producer",
+      "change": "Recorded Jeff's uploaded M1 audio in JeffAstor/GT-projects (commit 5815f40): 2 music files under data/music/ and 13 SFX under data/sound-effects/. M1-B2 remains awaiting Jeff approval. No new work started."
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-15",
+      "by": "GT-Producer",
+      "change": "Opened Block M1-B2 after Jeff approved it. Owner GT-Code. M1-B1 remains done. Later blocks not started."
+    }
+  ]
+}
