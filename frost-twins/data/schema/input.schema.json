@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frost Twins input.json",
+  "description": "One input layer: named actions bound to keyboard, joypad and touch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "actions", "joypad", "touch"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "actions": {
+      "description": "Actions: move_left, move_right, jump, snowball (release held snowball), shove, pause, debug_toggle, reset_level. No twin swap in M1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["move_left", "move_right", "jump", "snowball", "shove", "pause", "debug_toggle", "reset_level"],
+      "properties": {
+        "move_left": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "move_right": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "jump": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "snowball": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "shove": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pause": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "debug_toggle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reset_level": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyboard"],
+          "properties": {
+            "keyboard": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                "description": "KeyboardEvent.code, e.g. KeyA, ArrowLeft, Space"
+              }
+            },
+            "joypad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["buttons", "axes"],
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Gamepad API standard-mapping button indexes"
+                },
+                "axes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["index", "direction"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "direction": {
+                        "enum": [-1, 1]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "joypad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deadzone"],
+      "properties": {
+        "deadzone": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "touch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["controls", "gestures"],
+      "properties": {
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "Virtual button in logical px; offsets measured inward from the anchor corner to the nearest button edge.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "action", "shape", "anchor", "offsetX", "offsetY", "width", "height"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "action": {
+                "enum": ["move_left", "move_right", "jump", "snowball", "shove", "pause", "debug_toggle", "reset_level"]
+              },
+              "shape": {
+                "enum": ["circle", "rect"]
+              },
+              "anchor": {
+                "enum": ["bottom_left", "bottom_right", "top_left", "top_right"]
+              },
+              "offsetX": {
+                "type": "number",
+                "minimum": 0
+              },
+              "offsetY": {
+                "type": "number",
+                "minimum": 0
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "gestures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tapToMove", "swipeUpJump"],
+          "properties": {
+            "tapToMove": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["enabled", "stopDistance"],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "stopDistance": {
+                  "$ref": "#/$defs/param"
+                }
+              }
+            },
+            "swipeUpJump": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["enabled", "minDistance"],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "minDistance": {
+                  "$ref": "#/$defs/param"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "param": {
+      "description": "Tunable value shown as a debug slider. Invariants (validator): min < max, min <= value <= max, step > 0, value on the min + n*step grid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "min", "max", "step", "unit"],
+      "properties": { "value": {"type":"number"}, "min": {"type":"number"}, "max": {"type":"number"}, "step": {"type":"number","exclusiveMinimum":0}, "unit": {"type":"string","enum":["px","px/s","px/s^2","s","deg","ratio","mass","mass/px","points","lives","Hz"]} }
+    }
+  }
+}
