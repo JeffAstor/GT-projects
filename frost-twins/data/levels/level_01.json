@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "id": "level_01",
+  "name": "Frozen Climb",
+  "scrolling": "vertical",
+  "world": {
+    "width": 1280,
+    "height": 2160
+  },
+  "playerSpawn": {
+    "x": 120,
+    "y": 2040,
+    "facing": "right"
+  },
+  "platforms": [
+    { "id": "g0_snow_a", "surface": "snow", "x1": 0, "y1": 2040, "x2": 460, "y2": 2040, "depth": 120, "oneWay": false },
+    { "id": "g0_ice", "surface": "ice", "x1": 460, "y1": 2040, "x2": 740, "y2": 2040, "depth": 120, "oneWay": false },
+    { "id": "g0_snow_b", "surface": "snow", "x1": 740, "y1": 2040, "x2": 1280, "y2": 2040, "depth": 120, "oneWay": false },
+    { "id": "s1", "surface": "snow", "x1": 580, "y1": 2040, "x2": 900, "y2": 1880, "depth": 24, "oneWay": false },
+    { "id": "l1", "surface": "snow", "x1": 0, "y1": 1900, "x2": 280, "y2": 1900, "depth": 24, "oneWay": true },
+    { "id": "p1", "surface": "snow", "x1": 900, "y1": 1880, "x2": 1260, "y2": 1880, "depth": 24, "oneWay": true },
+    { "id": "p2", "surface": "snow", "x1": 400, "y1": 1740, "x2": 760, "y2": 1740, "depth": 24, "oneWay": true },
+    { "id": "p3", "surface": "snow", "x1": 880, "y1": 1600, "x2": 1260, "y2": 1600, "depth": 24, "oneWay": true },
+    { "id": "p4", "surface": "snow", "x1": 460, "y1": 1460, "x2": 840, "y2": 1460, "depth": 24, "oneWay": true },
+    { "id": "s2", "surface": "snow", "x1": 320, "y1": 1320, "x2": 460, "y2": 1460, "depth": 24, "oneWay": false },
+    { "id": "p5", "surface": "ice", "x1": 20, "y1": 1320, "x2": 380, "y2": 1320, "depth": 24, "oneWay": true },
+    { "id": "p6", "surface": "snow", "x1": 500, "y1": 1180, "x2": 880, "y2": 1180, "depth": 24, "oneWay": true },
+    { "id": "p7", "surface": "snow", "x1": 960, "y1": 1040, "x2": 1260, "y2": 1040, "depth": 24, "oneWay": true },
+    { "id": "p8", "surface": "snow", "x1": 380, "y1": 900, "x2": 800, "y2": 900, "depth": 24, "oneWay": true },
+    { "id": "p9", "surface": "snow", "x1": 20, "y1": 760, "x2": 340, "y2": 760, "depth": 24, "oneWay": true },
+    { "id": "top", "surface": "snow", "x1": 500, "y1": 620, "x2": 1180, "y2": 620, "depth": 24, "oneWay": true }
+  ],
+  "enemies": [
+    {
+      "id": "imp_1",
+      "type": "snow_imp",
+      "x": 1080,
+      "y": 1880,
+      "facing": "left",
+      "patrol": {
+        "minX": 940,
+        "maxX": 1220
+      }
+    },
+    {
+      "id": "imp_2",
+      "type": "snow_imp",
+      "x": 1070,
+      "y": 1600,
+      "facing": "left",
+      "patrol": {
+        "minX": 920,
+        "maxX": 1220
+      }
+    },
+    {
+      "id": "imp_3",
+      "type": "snow_imp",
+      "x": 690,
+      "y": 1180,
+      "facing": "left",
+      "patrol": {
+        "minX": 540,
+        "maxX": 840
+      }
+    },
+    {
+      "id": "imp_4",
+      "type": "snow_imp",
+      "x": 590,
+      "y": 900,
+      "facing": "right",
+      "patrol": {
+        "minX": 420,
+        "maxX": 760
+      }
+    }
+  ],
+  "collectables": [
+    { "id": "b1", "type": "ice_berry", "x": 300, "y": 2004 },
+    { "id": "b2", "type": "ice_berry", "x": 140, "y": 1864 },
+    { "id": "b3", "type": "ice_berry", "x": 580, "y": 1704 },
+    { "id": "b4", "type": "ice_berry", "x": 200, "y": 1284 },
+    { "id": "b5", "type": "ice_berry", "x": 1110, "y": 1004 },
+    { "id": "b6", "type": "ice_berry", "x": 840, "y": 584 }
+  ],
+  "walkthrough": [
+    {
+      "action": "collect",
+      "target": "b1",
+      "optional": true,
+      "note": "Optional +100 while rolling right along the ground."
+    },
+    {
+      "action": "reach",
+      "target": "s1",
+      "note": "Roll right over the ice segment (momentum carries) and push the ball up S1 (26.57 deg, slowed, not blocked); mass >= 2.0 by x 460."
+    },
+    {
+      "action": "reach",
+      "target": "p1",
+      "note": "Top of S1."
+    },
+    {
+      "action": "defeat",
+      "target": "imp_1",
+      "method": "released_snowball",
+      "note": "Face right on P1 and release a ball of mass >= 2.0."
+    },
+    {
+      "action": "reach",
+      "target": "l1",
+      "optional": true,
+      "note": "Optional detour: drop down-left to L1."
+    },
+    {
+      "action": "collect",
+      "target": "b2",
+      "optional": true,
+      "note": "Optional +100 on L1."
+    },
+    {
+      "action": "reach",
+      "target": "p2",
+      "note": "Jump left from P1 (rise 140, gap 140) or up-right from L1 (rise 160, gap 120)."
+    },
+    {
+      "action": "collect",
+      "target": "b3",
+      "optional": true,
+      "note": "Optional +100 on P2; regrow a snowball over P2's 360 px."
+    },
+    {
+      "action": "reach",
+      "target": "p3",
+      "note": "Jump right from P2 (rise 140, gap 120)."
+    },
+    {
+      "action": "defeat",
+      "target": "imp_2",
+      "method": "released_snowball",
+      "note": "Release a ball of mass >= 2.0 toward IMP-2 (regrow first if the ball was left behind on P2)."
+    },
+    {
+      "action": "reach",
+      "target": "p4",
+      "note": "Jump left from P3 (rise 140, gap 40). S2 (45 deg) blocks the ball; do not push it up."
+    },
+    {
+      "action": "reach",
+      "target": "p5",
+      "note": "Jump left from P4 (rise 140, gap 80); P5 is ice, use short taps."
+    },
+    {
+      "action": "collect",
+      "target": "b4",
+      "optional": true,
+      "note": "Optional +100 on ice ledge P5."
+    },
+    {
+      "action": "reach",
+      "target": "p6",
+      "note": "Jump right from P5 (rise 140, gap 120)."
+    },
+    {
+      "action": "defeat",
+      "target": "imp_3",
+      "method": "released_snowball",
+      "note": "Grow a ball on P6 (380 px) to mass >= 2.0 and release."
+    },
+    {
+      "action": "reach",
+      "target": "p7",
+      "note": "Jump right from P6 (rise 140, gap 80)."
+    },
+    {
+      "action": "collect",
+      "target": "b5",
+      "optional": true,
+      "note": "Optional +100 on P7."
+    },
+    {
+      "action": "reach",
+      "target": "p8",
+      "note": "Jump left from P7 (rise 140, gap 160, the longest gap, margin 72)."
+    },
+    {
+      "action": "defeat",
+      "target": "imp_4",
+      "method": "released_snowball",
+      "note": "Grow a ball on P8 (420 px) to mass >= 2.0 and release. Last Imp: level complete."
+    },
+    {
+      "action": "reach",
+      "target": "p9",
+      "optional": true,
+      "note": "Optional: jump left from P8 (rise 140, gap 40)."
+    },
+    {
+      "action": "reach",
+      "target": "top",
+      "optional": true,
+      "note": "Optional: jump right from P9 (rise 140, gap 160)."
+    },
+    {
+      "action": "collect",
+      "target": "b6",
+      "optional": true,
+      "note": "Optional +100 on TOP."
+    }
+  ]
+}

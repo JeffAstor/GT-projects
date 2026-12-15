@@ -1,0 +1,484 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Frost Twins data validator (M1-B1, owner: GT-TechnicalDesigner).
+ * Zero dependencies, no network. Needs only node >= 18.
+ *
+ *   tools/validate                     validate every starter data file under data/
+ *   tools/validate <file> [<file>...]  validate specific file(s) (use this on every write)
+ *   Options: --data-dir DIR   use DIR as the data root (default: ../data next to this script)
+ *            --kind KIND      force schema for the given files: gameplay|enemies|collectables|input|level
+ *
+ * Files given on the command line REPLACE the same-named file in the data dir (matched by kind,
+ * or by file name for levels), so cross-file checks always run against the full data set.
+ * Exit codes: 0 = all valid, 1 = validation errors, 2 = usage / unreadable / bad JSON / bad schema.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const SCHEMA_DIR = path.join(ROOT, 'data', 'schema');
+const KINDS = {
+  gameplay: 'gameplay.schema.json',
+  enemies: 'enemies.schema.json',
+  collectables: 'collectables.schema.json',
+  input: 'input.schema.json',
+  level: 'level.schema.json',
+};
+const SINGLE_FILES = { 'gameplay.json': 'gameplay', 'enemies.json': 'enemies', 'collectables.json': 'collectables', 'input.json': 'input' };
+
+// Validator-side constants for the reachability model (documented in projects/frost-twins/data-schema-notes.md)
+const REACH_MARGIN = 0.85;     // only trust 85% of the theoretical jump height / horizontal reach
+const SAMPLE_STEP = 8;         // px between sampled standing points along a platform surface
+const TOUCH_TOLERANCE = 4;     // px: endpoint-to-surface distance that counts as walkable contact
+const SUPPORT_TOLERANCE = 2;   // px: feet y vs. platform surface y for "standing on"
+const MIN_TOUCH_TARGET = 64;   // logical px
+
+class UsageError extends Error {}
+
+// ---------------------------------------------------------------- reporting
+const errors = []; // {file, jsonPath, msg}
+let checks = 0;
+function fail(file, jsonPath, msg) { errors.push({ file, jsonPath, msg }); }
+function check(cond, file, jsonPath, msg) { checks++; if (!cond) fail(file, jsonPath, msg); return !!cond; }
+
+// ---------------------------------------------------------------- JSON loading
+function readJson(file) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { throw new UsageError('cannot read ' + file + ': ' + e.message); }
+  try { return JSON.parse(text); } catch (e) {
+    let msg = e.message;
+    const m = /position (\d+)/.exec(msg);
+    if (m && !/line \d+/.test(msg)) {
+      const pos = Number(m[1]);
+      const before = text.slice(0, pos).split('\n');
+      msg += ' (line ' + before.length + ', column ' + (before[before.length - 1].length + 1) + ')';
+    }
+    const err = new Error('invalid JSON syntax: ' + msg);
+    err.syntax = true;
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------- mini JSON Schema (2020-12 subset)
+const KNOWN = new Set(['$schema', '$id', '$comment', 'title', 'description', '$defs', '$ref', 'type', 'enum', 'const', 'properties', 'required',
+  'additionalProperties', 'patternProperties', 'items', 'minItems', 'maxItems', 'uniqueItems', 'minimum', 'maximum',
+  'exclusiveMinimum', 'exclusiveMaximum', 'minLength', 'maxLength', 'pattern', 'minProperties']);
+const schemaCache = {};
+function loadSchemaFile(name) {
+  if (!schemaCache[name]) {
+    const f = path.join(SCHEMA_DIR, name);
+    let s;
+    try { s = readJson(f); } catch (e) { throw new UsageError('schema problem: ' + e.message); }
+    schemaCache[name] = s;
+  }
+  return schemaCache[name];
+}
+function resolveRef(ref, baseName) {
+  const [filePart, frag] = ref.split('#');
+  const name = filePart || baseName;
+  let node = loadSchemaFile(name);
+  const segs = (frag || '').split('/').filter(Boolean).map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'));
+  for (const s of segs) {
+    if (node === undefined || node === null || !(s in node)) throw new UsageError('schema problem: unresolved $ref ' + ref + ' in ' + baseName);
+    node = node[s];
+  }
+  return { node, name };
+}
+function jp(base, key) { return typeof key === 'number' ? base + '[' + key + ']' : (/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? base + '.' + key : base + '[' + JSON.stringify(key) + ']'); }
+function typeName(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v; }
+function typeOk(v, t) {
+  switch (t) {
+    case 'object': return v !== null && typeof v === 'object' && !Array.isArray(v);
+    case 'array': return Array.isArray(v);
+    case 'string': return typeof v === 'string';
+    case 'boolean': return typeof v === 'boolean';
+    case 'null': return v === null;
+    case 'integer': return typeof v === 'number' && Number.isInteger(v);
+    case 'number': return typeof v === 'number' && Number.isFinite(v);
+    default: throw new UsageError('schema problem: unsupported type ' + t);
+  }
+}
+function lev(a, b) {
+  const d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function suggest(key, options) {
+  let best = null, bd = 99;
+  for (const o of options) { const dd = lev(key.toLowerCase(), o.toLowerCase()); if (dd < bd) { bd = dd; best = o; } }
+  return best !== null && bd <= Math.max(2, Math.floor(key.length / 3)) ? best : null;
+}
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+function schemaValidate(value, schema, baseName, file, ptr) {
+  if (schema === true) return;
+  for (const k of Object.keys(schema)) if (!KNOWN.has(k)) throw new UsageError('schema problem: unsupported keyword "' + k + '" in ' + baseName);
+  if (schema.$ref) {
+    const r = resolveRef(schema.$ref, baseName);
+    schemaValidate(value, r.node, r.name, file, ptr);
+    return;
+  }
+  if (schema.type !== undefined) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (!types.some((t) => typeOk(value, t))) { fail(file, ptr, 'expected ' + types.join(' or ') + ' but found ' + typeName(value) + ' (' + JSON.stringify(value) + ')'); return; }
+  }
+  if (schema.const !== undefined && !same(value, schema.const)) fail(file, ptr, 'must be exactly ' + JSON.stringify(schema.const) + ' but found ' + JSON.stringify(value));
+  if (schema.enum && !schema.enum.some((e) => same(e, value))) fail(file, ptr, 'must be one of ' + JSON.stringify(schema.enum) + ' but found ' + JSON.stringify(value));
+  if (typeof value === 'number') {
+    if (schema.minimum !== undefined && value < schema.minimum) fail(file, ptr, 'must be >= ' + schema.minimum + ' but found ' + value);
+    if (schema.maximum !== undefined && value > schema.maximum) fail(file, ptr, 'must be <= ' + schema.maximum + ' but found ' + value);
+    if (schema.exclusiveMinimum !== undefined && !(value > schema.exclusiveMinimum)) fail(file, ptr, 'must be > ' + schema.exclusiveMinimum + ' but found ' + value);
+    if (schema.exclusiveMaximum !== undefined && !(value < schema.exclusiveMaximum)) fail(file, ptr, 'must be < ' + schema.exclusiveMaximum + ' but found ' + value);
+  }
+  if (typeof value === 'string') {
+    if (schema.minLength !== undefined && value.length < schema.minLength) fail(file, ptr, 'string too short (min ' + schema.minLength + ')');
+    if (schema.maxLength !== undefined && value.length > schema.maxLength) fail(file, ptr, 'string too long (max ' + schema.maxLength + ')');
+    if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) fail(file, ptr, 'string ' + JSON.stringify(value) + ' does not match pattern ' + schema.pattern);
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems) fail(file, ptr, 'array needs at least ' + schema.minItems + ' item(s) but has ' + value.length);
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) fail(file, ptr, 'array allows at most ' + schema.maxItems + ' item(s) but has ' + value.length);
+    if (schema.uniqueItems) {
+      const seen = new Map();
+      value.forEach((v, i) => { const k = JSON.stringify(v); if (seen.has(k)) fail(file, jp(ptr, i), 'duplicate item ' + k + ' (same as index ' + seen.get(k) + ')'); else seen.set(k, i); });
+    }
+    if (schema.items !== undefined) value.forEach((v, i) => schemaValidate(v, schema.items, baseName, file, jp(ptr, i)));
+  }
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) fail(file, ptr, 'object needs at least ' + schema.minProperties + ' propert' + (schema.minProperties === 1 ? 'y' : 'ies'));
+    const props = schema.properties || {};
+    const pats = Object.keys(schema.patternProperties || {});
+    for (const r of schema.required || []) if (!(r in value)) fail(file, ptr, 'missing required property "' + r + '"');
+    for (const k of Object.keys(value)) {
+      let matched = false;
+      if (k in props) { matched = true; schemaValidate(value[k], props[k], baseName, file, jp(ptr, k)); }
+      for (const p of pats) if (new RegExp(p).test(k)) { matched = true; schemaValidate(value[k], schema.patternProperties[p], baseName, file, jp(ptr, k)); }
+      if (!matched) {
+        if (schema.additionalProperties === false) {
+          const s = suggest(k, Object.keys(props));
+          fail(file, jp(ptr, k), 'unknown property "' + k + '"' + (s ? ' (did you mean "' + s + '"?)' : '') + (Object.keys(props).length ? ' - allowed: ' + Object.keys(props).join(', ') : (pats.length ? ' - key must match ' + pats.join(' | ') : '')));
+        } else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+          schemaValidate(value[k], schema.additionalProperties, baseName, file, jp(ptr, k));
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- semantic helpers
+const num = (p) => p.value;
+function walkParams(node, file, ptr) {
+  if (node === null || typeof node !== 'object') return;
+  if (Array.isArray(node)) { node.forEach((v, i) => walkParams(v, file, jp(ptr, i))); return; }
+  const isParam = ['value', 'min', 'max', 'step'].every((k) => typeof node[k] === 'number');
+  if (isParam) {
+    check(node.min < node.max, file, ptr, 'min (' + node.min + ') must be < max (' + node.max + ')');
+    check(node.min <= node.value && node.value <= node.max, file, ptr + '.value', 'value ' + node.value + ' is outside [min ' + node.min + ', max ' + node.max + ']');
+    check(node.step > 0, file, ptr + '.step', 'step must be > 0 but is ' + node.step);
+    if (node.step > 0 && node.max > node.min) {
+      check(node.step <= node.max - node.min + 1e-9, file, ptr + '.step', 'step ' + node.step + ' is larger than the slider range (' + (node.max - node.min) + ')');
+      const k = (node.value - node.min) / node.step;
+      check(Math.abs(k - Math.round(k)) < 1e-6, file, ptr + '.value', 'value ' + node.value + ' is not on the slider grid (min ' + node.min + ' + n*step ' + node.step + ')');
+    }
+  }
+  for (const k of Object.keys(node)) walkParams(node[k], file, jp(ptr, k));
+}
+const deg = (r) => r * 180 / Math.PI;
+function slopeDeg(p) { return deg(Math.atan2(Math.abs(p.y2 - p.y1), p.x2 - p.x1)); }
+function surfY(p, x) { const t = (x - p.x1) / (p.x2 - p.x1); return p.y1 + t * (p.y2 - p.y1); }
+function standsOn(p, x, y) { return x >= p.x1 - 0.001 && x <= p.x2 + 0.001 && Math.abs(surfY(p, x) - y) <= SUPPORT_TOLERANCE; }
+function touches(a, b) { // an endpoint of a lies on b's surface (walk-over contact)
+  return [[a.x1, a.y1], [a.x2, a.y2]].some(([x, y]) => x >= b.x1 - TOUCH_TOLERANCE && x <= b.x2 + TOUCH_TOLERANCE && Math.abs(surfY(b, Math.min(Math.max(x, b.x1), b.x2)) - y) <= TOUCH_TOLERANCE);
+}
+function samples(p) { const xs = []; for (let x = p.x1; x < p.x2; x += SAMPLE_STEP) xs.push(x); xs.push(p.x2); return xs.map((x) => ({ x, y: surfY(p, x) })); }
+
+// ---------------------------------------------------------------- semantic checks per file
+function checkGameplay(f, g, all) {
+  const file = f.file;
+  walkParams(g, file, '$');
+  check(g.display.logicalWidth > g.display.logicalHeight, file, '$.display', 'display must be landscape: logicalWidth (' + g.display.logicalWidth + ') must be > logicalHeight (' + g.display.logicalHeight + ')');
+  const sb = g.snowball, pl = g.player;
+  check(num(sb.startMass) < num(sb.maxMass), file, '$.snowball.startMass', 'startMass.value (' + num(sb.startMass) + ') must be < maxMass.value (' + num(sb.maxMass) + ')');
+  check(num(sb.startRadius) < num(sb.maxRadius), file, '$.snowball.startRadius', 'startRadius.value (' + num(sb.startRadius) + ') must be < maxRadius.value (' + num(sb.maxRadius) + ')');
+  check(num(sb.slope.slowStartAngle) < num(sb.slope.blockAngle), file, '$.snowball.slope.slowStartAngle', 'slowStartAngle (' + num(sb.slope.slowStartAngle) + ') must be < blockAngle (' + num(sb.slope.blockAngle) + ')');
+  check(num(pl.maxWalkableSlope) > num(sb.slope.blockAngle), file, '$.player.maxWalkableSlope', 'elf walkable slope (' + num(pl.maxWalkableSlope) + ') must exceed the snowball block angle (' + num(sb.slope.blockAngle) + ') so a blocked slope can still be walked');
+  check(num(g.surfaces.ice.decel) < num(g.surfaces.snow.decel), file, '$.surfaces.ice.decel', 'ice deceleration (' + num(g.surfaces.ice.decel) + ') must be lower than snow (' + num(g.surfaces.snow.decel) + ') so ice conserves momentum');
+  check(num(g.surfaces.ice.snowballRollDecel) < num(g.surfaces.snow.snowballRollDecel), file, '$.surfaces.ice.snowballRollDecel', 'ice snowball rolling deceleration must be lower than snow');
+  check(num(g.physics.gravity) > 0 && num(pl.jumpSpeed) > 0, file, '$.player.jumpSpeed', 'jumpSpeed and gravity must be > 0 so the elf can jump');
+  const lvls = g.levels;
+  for (let i = 0; i < lvls.length; i++) check(all.levels.some((l) => path.basename(l.file, '.json') === lvls[i]), file, '$.levels[' + i + ']', 'level "' + lvls[i] + '" has no data/levels/' + lvls[i] + '.json');
+  for (const l of all.levels) { const id = path.basename(l.file, '.json'); check(lvls.includes(id), l.file, '$', 'level file "' + id + '" is not listed in gameplay.json levels (single source of truth for level order)'); }
+}
+function checkEnemies(f, e, all) {
+  const file = f.file;
+  walkParams(e, file, '$');
+  check('snow_imp' in e.enemies, file, '$.enemies', 'M1 requires enemy "snow_imp"');
+  for (const id of Object.keys(e.enemies)) {
+    const en = e.enemies[id], p = '$.enemies.' + id;
+    if (all.gameplay) {
+      const sb = all.gameplay.data.snowball;
+      check(num(en.defeatMass) <= num(sb.maxMass), file, p + '.defeatMass', '"' + id + '" defeatMass (' + num(en.defeatMass) + ') exceeds snowball.maxMass (' + num(sb.maxMass) + ') in gameplay.json, so it could never be defeated');
+    }
+  }
+}
+function checkCollectables(f, c) {
+  const file = f.file;
+  walkParams(c, file, '$');
+  check('ice_berry' in c.collectables, file, '$.collectables', 'M1 requires collectable "ice_berry"');
+  for (const id of Object.keys(c.collectables)) check(Array.isArray(c.collectables[id].effects), file, '$.collectables.' + id + '.effects', 'effects array must be present (reserved, empty in M1)');
+}
+const REQUIRED_ACTIONS = ['move_left', 'move_right', 'jump', 'snowball', 'shove', 'pause', 'debug_toggle', 'reset_level'];
+const JOYPAD_ACTIONS = ['move_left', 'move_right', 'jump', 'snowball', 'shove', 'pause'];
+const TOUCH_ACTIONS = ['move_left', 'move_right', 'jump', 'snowball', 'shove', 'pause', 'debug_toggle'];
+function checkInput(f, inp, all) {
+  const file = f.file;
+  walkParams(inp, file, '$');
+  const keyOwner = {};
+  for (const a of REQUIRED_ACTIONS) {
+    const def = inp.actions[a];
+    if (!check(def, file, '$.actions.' + a, 'action "' + a + '" is missing')) continue;
+    check(def.keyboard.length > 0, file, '$.actions.' + a + '.keyboard', 'needs at least one keyboard key');
+    def.keyboard.forEach((k, i) => { if (keyOwner[k] && keyOwner[k] !== a) fail(file, '$.actions.' + a + '.keyboard[' + i + ']', 'key "' + k + '" is already bound to action "' + keyOwner[k] + '"'); else keyOwner[k] = a; });
+    if (JOYPAD_ACTIONS.includes(a)) check(def.joypad && (def.joypad.buttons.length + def.joypad.axes.length) > 0, file, '$.actions.' + a + '.joypad', 'gameplay action needs a joypad button or axis binding');
+  }
+  const ctl = {};
+  const W = all.gameplay ? all.gameplay.data.display.logicalWidth : null, H = all.gameplay ? all.gameplay.data.display.logicalHeight : null;
+  const rects = [];
+  inp.touch.controls.forEach((c, i) => {
+    const p = '$.touch.controls[' + i + ']';
+    check(!(c.id in ctl), file, p + '.id', 'duplicate touch control id "' + c.id + '"');
+    ctl[c.id] = c;
+    check(c.width >= MIN_TOUCH_TARGET && c.height >= MIN_TOUCH_TARGET, file, p, 'touch target ' + c.width + 'x' + c.height + ' is smaller than ' + MIN_TOUCH_TARGET + 'x' + MIN_TOUCH_TARGET + ' logical px');
+    if (c.shape === 'circle') check(c.width === c.height, file, p, 'circle control needs width == height');
+    if (W !== null) {
+      const x = c.anchor.endsWith('left') ? c.offsetX : W - c.offsetX - c.width;
+      const y = c.anchor.startsWith('top') ? c.offsetY : H - c.offsetY - c.height;
+      check(x >= 0 && y >= 0 && x + c.width <= W && y + c.height <= H, file, p, 'control "' + c.id + '" at (' + x + ',' + y + ') size ' + c.width + 'x' + c.height + ' is outside the ' + W + 'x' + H + ' logical screen');
+      rects.push({ id: c.id, x, y, w: c.width, h: c.height });
+    }
+  });
+  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+    const a = rects[i], b = rects[j];
+    check(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, file, '$.touch.controls', 'touch controls "' + a.id + '" and "' + b.id + '" overlap');
+  }
+  for (const a of TOUCH_ACTIONS) check(inp.touch.controls.some((c) => c.action === a), file, '$.touch.controls', 'no touch control is bound to action "' + a + '"');
+}
+
+function checkLevel(f, lv, all) {
+  const file = f.file;
+  const g = all.gameplay.data, en = all.enemies.data.enemies, co = all.collectables.data.collectables;
+  const id = path.basename(file, '.json');
+  check(lv.id === id, file, '$.id', 'level id "' + lv.id + '" must equal the file name "' + id + '"');
+  const W = lv.world.width, H = lv.world.height, LW = g.display.logicalWidth, LH = g.display.logicalHeight;
+  check(H > LH, file, '$.world.height', 'level must be taller than one screen: world.height ' + H + ' <= logicalHeight ' + LH);
+  check(W >= LW, file, '$.world.width', 'world.width ' + W + ' is narrower than the logical screen ' + LW);
+  if (lv.scrolling === 'vertical') check(W === LW, file, '$.world.width', 'vertical-scrolling level must have world.width == logicalWidth (' + LW + ') but is ' + W);
+  const el = g.player;
+  const maxWalk = num(el.maxWalkableSlope);
+
+  // unique ids across the whole level
+  const ids = new Map();
+  const reg = (kind, i, o, arr) => { const p = '$.' + arr + '[' + i + '].id'; if (ids.has(o.id)) fail(file, p, 'duplicate id "' + o.id + '" (also used by ' + ids.get(o.id) + ')'); else ids.set(o.id, kind); checks++; };
+  lv.platforms.forEach((o, i) => reg('platform', i, o, 'platforms'));
+  lv.enemies.forEach((o, i) => reg('enemy', i, o, 'enemies'));
+  lv.collectables.forEach((o, i) => reg('collectable', i, o, 'collectables'));
+
+  // bounds + types
+  lv.platforms.forEach((p, i) => {
+    const pp = '$.platforms[' + i + ']';
+    check(p.x2 > p.x1, file, pp + '.x2', 'platform "' + p.id + '": x2 (' + p.x2 + ') must be > x1 (' + p.x1 + ')');
+    check(Math.min(p.x1, p.x2) >= 0 && Math.max(p.x1, p.x2) <= W, file, pp, 'platform "' + p.id + '" x-range [' + p.x1 + ',' + p.x2 + '] is outside world width ' + W);
+    check(Math.min(p.y1, p.y2) >= 0 && Math.max(p.y1, p.y2) + p.depth <= H, file, pp, 'platform "' + p.id + '" y-range [' + Math.min(p.y1, p.y2) + ',' + (Math.max(p.y1, p.y2) + p.depth) + '] is outside world height ' + H);
+  });
+  const P = lv.platforms.filter((p) => p.x2 > p.x1);
+  const hw = num(el.width) / 2, hh = num(el.height);
+  const sp = lv.playerSpawn;
+  check(sp.x - hw >= 0 && sp.x + hw <= W && sp.y - hh >= 0 && sp.y <= H, file, '$.playerSpawn', 'player spawn (' + sp.x + ',' + sp.y + ') with hitbox is outside the world ' + W + 'x' + H);
+  lv.enemies.forEach((e, i) => {
+    const p = '$.enemies[' + i + ']';
+    if (!check(e.type in en, file, p + '.type', 'unknown enemy type "' + e.type + '" (defined in enemies.json: ' + Object.keys(en).join(', ') + ')')) return;
+    const d = en[e.type];
+    check(e.x - num(d.width) / 2 >= 0 && e.x + num(d.width) / 2 <= W && e.y - num(d.height) >= 0 && e.y <= H, file, p, 'enemy "' + e.id + '" at (' + e.x + ',' + e.y + ') is outside the world ' + W + 'x' + H);
+  });
+  lv.collectables.forEach((c, i) => {
+    const p = '$.collectables[' + i + ']';
+    if (!check(c.type in co, file, p + '.type', 'unknown collectable type "' + c.type + '" (defined in collectables.json: ' + Object.keys(co).join(', ') + ')')) return;
+    const r = num(co[c.type].pickupRadius);
+    check(c.x - r >= 0 && c.x + r <= W && c.y - r >= 0 && c.y + r <= H, file, p, 'collectable "' + c.id + '" at (' + c.x + ',' + c.y + ') is outside the world ' + W + 'x' + H);
+  });
+
+  // ---- reachability graph (female elf: jump height / horizontal reach from gameplay.json)
+  const v = num(el.jumpSpeed), gr = num(g.physics.gravity), spd = num(el.runSpeed);
+  const maxRise = (v * v) / (2 * gr) * REACH_MARGIN;
+  const reach = (rise) => { const disc = v * v - 2 * gr * rise; if (rise > maxRise || disc < 0) return -1; return spd * ((v + Math.sqrt(disc)) / gr) * REACH_MARGIN; };
+  const stand = P.filter((p) => slopeDeg(p) <= maxWalk);
+  const idx = new Map(stand.map((p, i) => [p.id, i]));
+  const S = stand.map(samples);
+  const n = stand.length;
+  const fwd = stand.map(() => []), rev = stand.map(() => []);
+  const addEdge = (a, b) => { if (!fwd[a].includes(b)) { fwd[a].push(b); rev[b].push(a); } };
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    if (a === b) continue;
+    if (touches(stand[a], stand[b]) || touches(stand[b], stand[a])) { addEdge(a, b); continue; }
+    let ok = false;
+    for (const s of S[a]) { for (const t of S[b]) { const r = reach(s.y - t.y); if (r >= 0 && Math.abs(s.x - t.x) <= r) { ok = true; break; } } if (ok) break; }
+    if (ok) addEdge(a, b);
+  }
+  const start = [];
+  stand.forEach((p, i) => { if (standsOn(p, sp.x, sp.y)) start.push(i); });
+  const spawnOk = check(start.length > 0, file, '$.playerSpawn', 'player spawn feet (' + sp.x + ',' + sp.y + ') is not standing on any walkable platform (within ' + SUPPORT_TOLERANCE + 'px of a surface with slope <= ' + maxWalk + ' deg)');
+  const bfs = (adj) => { const seen = new Set(start); const q = [...start]; while (q.length) { const c = q.shift(); for (const nx of adj[c]) if (!seen.has(nx)) { seen.add(nx); q.push(nx); } } return seen; };
+  const canReach = spawnOk ? bfs(fwd) : new Set();
+  const canReturn = spawnOk ? bfs(rev) : new Set();
+  const model = 'full-jump apex ' + (v * v / (2 * gr)).toFixed(0) + 'px; max rise ' + maxRise.toFixed(0) + 'px, reach ' + (reach(0)).toFixed(0) + 'px at same height, from gameplay.json player.runSpeed/jumpSpeed + physics.gravity x' + REACH_MARGIN;
+  if (spawnOk) {
+    lv.enemies.forEach((e, i) => {
+      const p = '$.enemies[' + i + ']';
+      const hostIdx = stand.findIndex((pl) => standsOn(pl, e.x, e.y));
+      if (!check(hostIdx >= 0, file, p, 'enemy "' + e.id + '" feet (' + e.x + ',' + e.y + ') are not standing on any walkable platform (floating or buried)')) return;
+      const host = stand[hostIdx];
+      if (e.type in en) {
+        const halfW = num(en[e.type].width) / 2;
+        check(e.patrol.minX <= e.x && e.x <= e.patrol.maxX, file, p + '.patrol', 'enemy "' + e.id + '" x=' + e.x + ' is outside its patrol bounds [' + e.patrol.minX + ',' + e.patrol.maxX + ']');
+        check(slopeDeg(host) < 0.5 && e.patrol.minX - halfW >= host.x1 && e.patrol.maxX + halfW <= host.x2, file, p + '.patrol', 'enemy "' + e.id + '" patrol [' + e.patrol.minX + ',' + e.patrol.maxX + '] (+-' + halfW + 'px body) leaves its platform "' + host.id + '" [' + host.x1 + ',' + host.x2 + '] - Imps must stay on one flat platform');
+      }
+      check(canReach.has(hostIdx), file, p, 'UNREACHABLE enemy: "' + e.id + '" stands on platform "' + host.id + '" which the female elf cannot reach from the player spawn (' + model + '; reachable platforms: ' + [...canReach].map((k) => stand[k].id).join(', ') + ')');
+      check(canReturn.has(hostIdx), file, p, 'SOFT-LOCK: after reaching "' + e.id + '" on platform "' + host.id + '" the elf cannot get back to the player spawn (' + model + ')');
+    });
+    lv.collectables.forEach((c, i) => {
+      if (!(c.type in co)) return;
+      const r = num(co[c.type].pickupRadius);
+      let ok = false;
+      for (const k of canReach) { for (const s of S[k]) { const rise = Math.max(0, s.y - c.y - r); const rc = reach(rise); if (rc >= 0 && Math.abs(s.x - c.x) <= rc + r) { ok = true; break; } } if (ok) break; }
+      check(ok, file, '$.collectables[' + i + ']', 'collectable "' + c.id + '" at (' + c.x + ',' + c.y + ') cannot be picked up from any reachable platform (' + model + ')');
+    });
+  }
+
+  // ---- M1 level_01 acceptance rules from the project record
+  if (lv.id === 'level_01') {
+    const sb = g.snowball, ss = num(sb.slope.slowStartAngle), sbk = num(sb.slope.blockAngle);
+    check(lv.enemies.length >= 4 && lv.enemies.length <= 5, file, '$.enemies', 'level_01 should have 4-5 Snow Imps but has ' + lv.enemies.length);
+    check(lv.collectables.length >= 6 && lv.collectables.length <= 8, file, '$.collectables', 'level_01 should have 6-8 Ice Berries but has ' + lv.collectables.length);
+    check(lv.enemies.every((e) => e.type === 'snow_imp') && lv.collectables.every((c) => c.type === 'ice_berry'), file, '$', 'M1 level_01 may only contain snow_imp enemies and ice_berry collectables');
+    check(P.some((p) => { const a = slopeDeg(p); return a > ss && a < sbk; }), file, '$.platforms', 'level_01 needs a gentle slope between snowball slowdown start (' + ss + ' deg) and block angle (' + sbk + ' deg)');
+    check(P.some((p) => { const a = slopeDeg(p); return a >= sbk && a <= maxWalk; }), file, '$.platforms', 'level_01 needs a steep slope >= snowball block angle (' + sbk + ' deg) that the elf can still walk (<= ' + maxWalk + ' deg)');
+    for (const s of ['snow', 'ice']) check(P.some((p) => p.surface === s), file, '$.platforms', 'level_01 needs at least one "' + s + '" platform');
+    check(lv.walkthrough.length > 0, file, '$.walkthrough', 'level_01 needs a walkthrough');
+  }
+
+  // ---- walkthrough references
+  const defeated = new Map();
+  lv.walkthrough.forEach((st, i) => {
+    const p = '$.walkthrough[' + i + ']';
+    if (st.action === 'reach') {
+      if (!check(lv.platforms.some((x) => x.id === st.target), file, p + '.target', 'reach target "' + st.target + '" is not a platform id in this level')) return;
+      if (spawnOk && idx.has(st.target)) check(canReach.has(idx.get(st.target)), file, p + '.target', 'walkthrough reaches platform "' + st.target + '" which is not reachable from the player spawn');
+    } else if (st.action === 'collect') {
+      check(lv.collectables.some((x) => x.id === st.target), file, p + '.target', 'collect target "' + st.target + '" is not a collectable id in this level');
+      check(st.method === undefined, file, p + '.method', 'method only applies to "defeat" steps');
+    } else if (st.action === 'defeat') {
+      check(lv.enemies.some((x) => x.id === st.target), file, p + '.target', 'defeat target "' + st.target + '" is not an enemy id in this level');
+      check(st.method !== undefined, file, p + '.method', 'defeat step needs method "released_snowball" (shove and pushed balls never defeat an Imp)');
+      check(!defeated.has(st.target), file, p + '.target', 'enemy "' + st.target + '" is defeated twice (first at step ' + defeated.get(st.target) + ')');
+      defeated.set(st.target, i);
+    }
+  });
+  lv.enemies.forEach((e) => check(defeated.has(e.id), file, '$.walkthrough', 'walkthrough never defeats enemy "' + e.id + '" (win condition: ' + g.rules.winCondition + ')'));
+}
+
+// ---------------------------------------------------------------- schema drift guard
+// The browser loader (GT-Code dataLoader.js) loads each schema file on its own, so every schema carries its own copy of
+// $defs/param. The copies must stay identical.
+function checkSchemaDrift() {
+  let ref = null, refName = null;
+  for (const k of Object.keys(KINDS)) {
+    const s = loadSchemaFile(KINDS[k]);
+    const sf = path.join(SCHEMA_DIR, KINDS[k]);
+    check(s.$schema === 'https://json-schema.org/draft/2020-12/schema', sf, '$.$schema', 'schema must declare draft 2020-12 ($schema) but has ' + JSON.stringify(s.$schema));
+    check(s.type === 'object' && s.additionalProperties === false, sf, '$', 'root schema must be type object with additionalProperties:false');
+    const d = s.$defs && s.$defs.param;
+    if (!d) continue;
+    if (ref === null) { ref = JSON.stringify(d); refName = KINDS[k]; }
+    else check(JSON.stringify(d) === ref, sf, '$.$defs.param', 'param definition differs from ' + refName + ' (shared $defs/param must be identical in every schema file)');
+  }
+}
+
+// ---------------------------------------------------------------- main
+function usage() {
+  return 'usage: tools/validate [--data-dir DIR] [--kind gameplay|enemies|collectables|input|level] [file ...]\n' +
+    '  no files   -> validate every data file under the data dir\n' +
+    '  file(s)    -> validate these (they replace the same-named files in the data dir for cross-file checks)';
+}
+function kindOf(file, forced) {
+  if (forced) return forced;
+  const b = path.basename(file);
+  if (SINGLE_FILES[b]) return SINGLE_FILES[b];
+  if (path.basename(path.dirname(file)) === 'levels' || /^level_.*\.json$/.test(b)) return 'level';
+  throw new UsageError('cannot tell which schema applies to ' + file + ' (name it gameplay.json / enemies.json / collectables.json / input.json / levels/level_NN.json, or pass --kind)');
+}
+function main(argv) {
+  let dataDir = path.join(ROOT, 'data'), forced = null;
+  const files = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') { console.log(usage()); return 0; }
+    else if (a === '--data-dir') { dataDir = path.resolve(argv[++i] || ''); }
+    else if (a === '--kind') { forced = argv[++i]; if (!KINDS[forced]) throw new UsageError('--kind must be one of ' + Object.keys(KINDS).join(', ')); }
+    else if (a.startsWith('--')) throw new UsageError('unknown option ' + a);
+    else files.push(path.resolve(a));
+  }
+  // assemble the data set: defaults from dataDir, overridden by explicit files
+  const set = {}; // kind -> entry (non-level)
+  const levels = new Map(); // basename -> entry
+  const entry = (file, kind) => ({ file, kind, data: undefined, ok: false });
+  for (const [b, k] of Object.entries(SINGLE_FILES)) { const f = path.join(dataDir, b); if (fs.existsSync(f)) set[k] = entry(f, k); }
+  const ldir = path.join(dataDir, 'levels');
+  if (fs.existsSync(ldir)) for (const b of fs.readdirSync(ldir).filter((x) => x.endsWith('.json')).sort()) levels.set(b, entry(path.join(ldir, b), 'level'));
+  for (const f of files) {
+    const k = kindOf(f, forced);
+    if (k === 'level') levels.set(path.basename(f), entry(f, 'level')); else set[k] = entry(f, k);
+  }
+  for (const k of ['gameplay', 'enemies', 'collectables', 'input']) if (!set[k]) throw new UsageError('missing data file ' + path.join(dataDir, k + '.json'));
+  if (levels.size === 0) throw new UsageError('no level files found in ' + ldir);
+  const entries = [...Object.values(set), ...levels.values()];
+
+  checkSchemaDrift();
+  // phase 1: parse + schema
+  for (const e of entries) {
+    const before = errors.length;
+    try { e.data = readJson(e.file); } catch (err) { if (err.syntax) { fail(e.file, '$', err.message); continue; } throw err; }
+    schemaValidate(e.data, loadSchemaFile(KINDS[e.kind]), KINDS[e.kind], e.file, '$');
+    e.ok = errors.length === before;
+    checks++;
+  }
+  // phase 2: semantic / cross-file (only on schema-clean files)
+  const all = { gameplay: set.gameplay.ok ? set.gameplay : null, enemies: set.enemies.ok ? set.enemies : null, collectables: set.collectables.ok ? set.collectables : null, levels: [...levels.values()] };
+  const run = (e, fn, needs) => {
+    if (!e.ok) return;
+    const missing = needs.filter((k) => !all[k]);
+    if (missing.length) { console.log('NOTE ' + e.file + ': semantic checks skipped because ' + missing.join(', ') + ' failed schema validation'); return; }
+    fn(e.file ? e : e, e.data, all);
+  };
+  run(set.gameplay, checkGameplay, []);
+  run(set.enemies, checkEnemies, []);
+  run(set.collectables, checkCollectables, []);
+  run(set.input, checkInput, []);
+  for (const l of levels.values()) run(l, checkLevel, ['gameplay', 'enemies', 'collectables']);
+
+  // report
+  const bad = new Set(errors.map((e) => e.file));
+  for (const e of entries) console.log((bad.has(e.file) ? 'FAIL ' : 'OK   ') + path.relative(process.cwd(), e.file) + '  [' + e.kind + ']');
+  for (const e of errors) console.log('ERROR ' + path.relative(process.cwd(), e.file) + ' ' + e.jsonPath + ' : ' + e.msg);
+  if (errors.length) { console.log('FAIL: ' + errors.length + ' error(s) in ' + bad.size + ' file(s); ' + checks + ' checks run'); return 1; }
+  console.log('PASS: ' + entries.length + ' file(s) valid; ' + checks + ' checks run');
+  return 0;
+}
+try { process.exitCode = main(process.argv.slice(2)); }
+catch (e) {
+  if (e instanceof UsageError) { console.error('validate: ' + e.message + '\n' + usage()); process.exitCode = 2; }
+  else { console.error('validate: internal error (' + e.stack + ')'); process.exitCode = 2; }
+}
